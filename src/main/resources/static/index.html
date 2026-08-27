@@ -37,7 +37,7 @@
         .tab-content { display:none; }
         .tab-content.active { display:block; }
 
-        .gauges { display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:1.25rem; margin-bottom:1.5rem; }
+        .gauges { display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:1.25rem; margin-bottom:1rem; }
         .gauge-card { background:var(--bg-card); backdrop-filter:blur(12px); border:1px solid var(--border); border-radius:var(--radius); padding:1.5rem 1.25rem; box-shadow:var(--shadow); text-align:center; transition:transform 0.3s,border-color 0.3s; }
         .gauge-card:hover { transform:translateY(-4px); border-color:var(--accent); }
         .gauge-card .label { font-size:0.7rem; font-weight:600; text-transform:uppercase; letter-spacing:0.1em; color:var(--text-muted); margin-bottom:0.75rem; }
@@ -47,6 +47,10 @@
         .gauge-svg .center-text { font-size:1.5rem; font-weight:800; fill:var(--text); dominant-baseline:central; text-anchor:middle; }
         .gauge-svg .center-label { font-size:0.6rem; fill:var(--text-muted); dominant-baseline:central; text-anchor:middle; }
         .gauge-card .detail { font-size:0.75rem; color:var(--text-muted); margin-top:0.25rem; }
+
+        .system-details { display:flex; gap:0.6rem; flex-wrap:wrap; margin-bottom:1.5rem; }
+        .system-details .detail-chip { padding:0.5rem 1rem; background:var(--bg-card); backdrop-filter:blur(12px); border:1px solid var(--border); border-radius:1rem; font-size:0.72rem; color:var(--text-muted); }
+        .system-details .detail-chip strong { color:var(--text); }
 
         .section-header { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.75rem; margin-bottom:1rem; }
         .section-header h2 { font-size:1.1rem; font-weight:700; color:var(--text); }
@@ -71,6 +75,11 @@
         tr:hover td { background:var(--glass); }
         .table-wrap pre { background:rgba(0,0,0,0.3); padding:1rem; border-radius:0.75rem; overflow-x:auto; font-size:0.78rem; color:var(--text); max-height:60vh; overflow-y:auto; font-family:'JetBrains Mono','Fira Code',monospace; margin:1rem; }
 
+        .summary-row td { background:var(--glass); font-size:0.8rem; color:var(--text-muted); }
+        .group-header td { background:var(--glass); cursor:pointer; font-weight:600; user-select:none; }
+        .group-header td:hover { background:rgba(56,189,248,0.06); }
+        .group-toggle { display:inline-block; width:1rem; }
+
         .badge { display:inline-flex; align-items:center; gap:0.35rem; padding:0.2rem 0.7rem; border-radius:9999px; font-size:0.7rem; font-weight:600; }
         .badge-up { background:rgba(74,222,128,0.15); color:var(--green); }
         .badge-exited { background:rgba(248,113,113,0.15); color:var(--red); }
@@ -86,11 +95,24 @@
         .action-btn.danger { background:rgba(239,68,68,0.2); color:var(--red); }
         .action-btn:hover { filter:brightness(1.3); transform:translateY(-1px); }
 
-        .monitor-actions { display:flex; gap:1rem; flex-wrap:wrap; margin-bottom:1.5rem; }
-        .monitor-card { background:var(--bg-card); backdrop-filter:blur(12px); border:1px solid var(--border); border-radius:var(--radius); padding:1.5rem; box-shadow:var(--shadow); text-align:center; flex:1; min-width:180px; }
+        .monitor-actions { display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:1rem; margin-bottom:1.5rem; }
+        .monitor-card { background:var(--bg-card); backdrop-filter:blur(12px); border:1px solid var(--border); border-radius:var(--radius); padding:1.5rem; box-shadow:var(--shadow); text-align:center; display:flex; flex-direction:column; }
         .monitor-card .icon { font-size:2.5rem; margin-bottom:0.5rem; }
         .monitor-card .title { font-size:0.85rem; font-weight:600; margin-bottom:0.75rem; color:var(--text-muted); }
+        .monitor-card .title a { text-decoration:none; opacity:0.6; font-size:0.8rem; color:var(--primary,#4f8cff); }
+        .monitor-card .title a:hover { opacity:1; }
+        .info-link { text-decoration:none; color:var(--primary,#4f8cff); opacity:0.7; margin-left:0.25rem; }
+        .info-link:hover { opacity:1; }
         .monitor-card .btn { width:100%; padding:0.75rem; font-size:0.9rem; }
+        .monitor-card .btn + .btn { margin-top:0.5rem; }
+        .monitor-card .detail { font-size:0.75rem; color:var(--text-muted); margin-top:auto; padding-top:0.75rem; word-break:break-word; }
+
+        .switch { position:relative; display:inline-block; width:56px; height:30px; margin:0.25rem auto; }
+        .switch input { opacity:0; width:0; height:0; }
+        .slider { position:absolute; cursor:pointer; top:0; left:0; right:0; bottom:0; background:var(--border); transition:0.3s; border-radius:30px; }
+        .slider:before { position:absolute; content:""; height:24px; width:24px; left:3px; bottom:3px; background:#fff; transition:0.3s; border-radius:50%; }
+        input:checked + .slider { background:var(--green); }
+        input:checked + .slider:before { transform:translateX(26px); }
 
         .loading { color:var(--text-muted); text-align:center; padding:3rem; }
         .error { color:var(--red); text-align:center; padding:2rem; }
@@ -103,6 +125,9 @@
         .modal-header h3 { font-size:1.1rem; font-weight:700; color:var(--text); }
         .close { font-size:1.5rem; cursor:pointer; color:var(--text-muted); transition:color 0.2s; line-height:1; }
         .close:hover { color:var(--text); }
+
+        .login-modal { max-width:380px; text-align:center; margin:12% auto; }
+        .login-modal input { text-align:center; }
 
         .toast-container { position:fixed; top:1.25rem; right:1.25rem; z-index:9999; display:flex; flex-direction:column; gap:0.5rem; }
         .toast { padding:0.75rem 1.25rem; border-radius:0.75rem; font-size:0.85rem; font-weight:500; backdrop-filter:blur(12px); animation:slideIn 0.3s ease; max-width:360px; border:1px solid; }
@@ -154,12 +179,14 @@
         <div class="header-right">
             <span class="chip" id="langBtn" onclick="toggleLang()">🇪🇸 ES</span>
             <span class="chip" id="themeBtn" onclick="toggleTheme()">🌙</span>
+            <span class="chip" id="logoutBtn" onclick="doLogout()" style="display:none;">🔒 Salir</span>
         </div>
     </div>
 
     <div class="tabs" id="tabs">
         <div class="tab active" data-tab="resumen" onclick="switchTab('resumen')">📊 Resumen</div>
         <div class="tab" data-tab="monitor" onclick="switchTab('monitor')">🖥 Monitor</div>
+        <div class="tab" data-tab="wifi" onclick="switchTab('wifi')">📶 WiFi</div>
         <div class="tab" data-tab="procesos" onclick="switchTab('procesos')">⚙ Procesos</div>
         <div class="tab" data-tab="puertos" onclick="switchTab('puertos')">🚪 Puertos</div>
         <div class="tab" data-tab="servicios" onclick="switchTab('servicios')">⚡ Servicios</div>
@@ -204,11 +231,14 @@
                 <div class="detail" id="uptimeDetail"></div>
             </div>
         </div>
+        <div class="system-details" id="systemDetails"><span class="detail-chip">Cargando información del sistema...</span></div>
         <div class="section-header">
             <h2 data-i18n="containers">🐳 Contenedores</h2>
             <div style="display:flex;gap:0.5rem;flex-wrap:wrap;">
                 <input type="text" class="search-box" id="searchInput" placeholder="🔍 Buscar..." oninput="filterContainers()">
                 <button class="btn btn-primary" onclick="showNetworks()">🌐 Redes</button>
+                <button class="btn btn-primary" onclick="showImages()">🖼 Imágenes</button>
+                <button class="btn btn-warning" onclick="pruneContainers()">🧹 Limpiar</button>
             </div>
         </div>
         <div class="table-wrap">
@@ -227,24 +257,89 @@
         <div class="monitor-actions">
             <div class="monitor-card">
                 <div class="icon">🖥</div>
-                <div class="title">Monitor</div>
-                <div style="display:flex;gap:0.5rem;">
-                    <button class="btn btn-primary" onclick="monitorOn()">🔛 Encender</button>
-                    <button class="btn btn-warning" onclick="monitorOff()">🔴 Apagar</button>
-                </div>
-                <div class="detail" style="margin-top:0.5rem;" id="monitorStatus">Estado: —</div>
+                <div class="title">Monitor <a href="javascript:void(0)" onclick="cardInfo('monitor')" title="Qué hace esto">ℹ️</a></div>
+                <button class="btn btn-primary" onclick="monitorOn()">🔛 Encender</button>
+                <button class="btn btn-warning" onclick="monitorOff()">🔴 Apagar</button>
+                <div class="detail" id="monitorStatus">Estado: —</div>
             </div>
             <div class="monitor-card">
-                <div class="icon">🔄</div>
-                <div class="title">Sistema</div>
-                <div style="display:flex;gap:0.5rem;">
-                    <button class="btn btn-warning" onclick="powerAction('reboot')">🔄 Reiniciar</button>
-                    <button class="btn btn-danger" onclick="powerAction('shutdown')">⏻ Apagar</button>
+                <div class="icon">⏱</div>
+                <div class="title">Apagado / Reinicio programado <a href="javascript:void(0)" onclick="cardInfo('schedule')" title="Qué hace esto">ℹ️</a></div>
+                <div style="display:flex;align-items:center;justify-content:center;gap:0.5rem;margin-bottom:0.75rem;">
+                    <input type="number" id="powerMinutes" min="1" value="30" style="width:80px;padding:0.4rem 0.6rem;border-radius:0.75rem;border:1px solid var(--border);background:var(--bg-card);color:var(--text);text-align:center;">
+                    <span style="font-size:0.75rem;color:var(--text-muted);">min</span>
                 </div>
+                <button class="btn btn-warning" onclick="schedulePower('reboot')">🔄 Programar reinicio</button>
+                <button class="btn btn-danger" onclick="schedulePower('shutdown')">⏻ Programar apagado</button>
+                <div class="detail" id="powerScheduleStatus">Consultando programación...</div>
+            </div>
+            <div class="monitor-card">
+                <div class="icon">⚡</div>
+                <div class="title">Acciones inmediatas <a href="javascript:void(0)" onclick="cardInfo('inmediate')" title="Qué hace esto">ℹ️</a></div>
+                <button class="btn btn-warning" onclick="powerAction('reboot')">🔄 Reiniciar ahora</button>
+                <button class="btn btn-danger" onclick="powerAction('shutdown')">⏻ Apagar ahora</button>
+                <button class="btn" onclick="loadPowerStatus()">🔄 Actualizar estado</button>
+            </div>
+            <div class="monitor-card">
+                <div class="icon">⌨️</div>
+                <div class="title">Teclado <a href="javascript:void(0)" onclick="cardInfo('keyboard')" title="Qué hace esto">ℹ️</a></div>
+                <button class="btn btn-warning" onclick="keyboardOff()">🔒 Desactivar</button>
+                <button class="btn btn-primary" onclick="keyboardOn()">🔓 Activar</button>
+                <div class="detail" id="keyboardStatus">Estado: —</div>
+            </div>
+            <div class="monitor-card">
+                <div class="icon">🧹</div>
+                <div class="title">Actualizar sistema <a href="javascript:void(0)" onclick="cardInfo('apt')" title="Qué hace esto">ℹ️</a></div>
+                <button class="btn btn-primary" onclick="aptUpdate()">🔄 Actualizar lista</button>
+                <button class="btn btn-warning" onclick="aptUpgrade()">⬆️ Actualizar sistema</button>
+                <div class="detail" id="aptStatus">Consultando actualizaciones...</div>
+                <pre id="aptLog" style="margin-top:0.5rem;background:rgba(0,0,0,0.3);padding:0.5rem;border-radius:0.5rem;font-size:0.7rem;max-height:120px;overflow-y:auto;text-align:left;color:var(--text-muted);">—</pre>
             </div>
         </div>
         <div class="table-wrap">
             <pre id="powerLog" style="margin:0;border-radius:0;background:var(--glass);">Resultados de comandos aparecerán aquí...</pre>
+        </div>
+    </div>
+
+    <div id="tab-wifi" class="tab-content">
+        <div class="monitor-actions">
+            <div class="monitor-card">
+                <div class="icon">📶</div>
+                <div class="title">Tarjeta WiFi</div>
+                <label class="switch">
+                    <input type="checkbox" id="wifiEnabled" onchange="toggleWifi(this.checked)">
+                    <span class="slider"></span>
+                </label>
+                <div class="detail" id="wifiStatusDetail">Detectando...</div>
+            </div>
+            <div class="monitor-card">
+                <div class="icon">🔍</div>
+                <div class="title">Redes disponibles</div>
+                <button class="btn btn-primary" onclick="scanWifi()">📡 Escanear redes</button>
+                <div class="detail" id="wifiConnected">—</div>
+            </div>
+        </div>
+        <div class="section-header">
+            <h2>📶 Redes WiFi encontradas</h2>
+            <div style="display:flex;gap:0.5rem;flex-wrap:wrap;">
+                <button class="btn btn-primary" onclick="loadWifiConnections()">🔗 Redes guardadas</button>
+                <button class="btn btn-warning" onclick="disconnectWifi()">✖ Desconectar</button>
+            </div>
+        </div>
+        <div class="table-wrap">
+            <table>
+                <thead><tr><th>Señal</th><th>SSID</th><th>Seguridad</th><th>Canal</th><th>Acciones</th></tr></thead>
+                <tbody id="wifiNetworks"><tr><td colspan="5" class="loading">Escanea para ver redes</td></tr></tbody>
+            </table>
+        </div>
+        <div class="section-header" style="margin-top:1.25rem;">
+            <h2>🔗 Redes guardadas</h2>
+        </div>
+        <div class="table-wrap">
+            <table>
+                <thead><tr><th>SSID</th><th>ID</th><th>Flags</th><th>Estado</th><th>Acción</th></tr></thead>
+                <tbody id="wifiSaved"><tr><td colspan="5" class="loading">Cargando...</td></tr></tbody>
+            </table>
         </div>
     </div>
 
@@ -312,6 +407,31 @@
         <div class="modal-header"><h3 id="networkTitle">🌐 Redes Docker</h3><span class="close" onclick="closeModal('networkModal')">&times;</span></div>
         <div id="networkList">Cargando...</div>
     </div></div>
+    <div id="imagesModal" class="modal"><div class="modal-content">
+        <div class="modal-header"><h3>🖼 Imágenes Docker</h3><span class="close" onclick="closeModal('imagesModal')">&times;</span></div>
+        <div id="imagesList">Cargando...</div>
+    </div></div>
+    <div id="execModal" class="modal"><div class="modal-content">
+        <div class="modal-header"><h3 id="execTitle">⌨ Ejecutar comando</h3><span class="close" onclick="closeModal('execModal')">&times;</span></div>
+        <input type="text" id="execCommand" class="search-box" style="width:100%;margin-bottom:0.75rem;" placeholder="comando (ej: ls -la)">
+        <button class="btn btn-primary" style="width:100%;" onclick="runExec()">▶ Ejecutar</button>
+        <pre id="execResult" style="margin-top:1rem;">—</pre>
+    </div></div>
+    <div id="wifiConnectModal" class="modal"><div class="modal-content">
+        <div class="modal-header"><h3 id="wifiConnectTitle">🔑 Conectar a red</h3><span class="close" onclick="closeModal('wifiConnectModal')">&times;</span></div>
+        <input type="text" id="wifiConnectSsid" class="search-box" style="width:100%;margin-bottom:0.75rem;" disabled placeholder="SSID">
+        <input type="password" id="wifiConnectPass" class="search-box" style="width:100%;margin-bottom:0.75rem;" placeholder="🔑 Contraseña">
+        <button class="btn btn-primary" style="width:100%;" onclick="connectWifi()">🔗 Conectar</button>
+    </div></div>
+    <div id="loginModal" class="modal"><div class="modal-content login-modal">
+        <div style="font-size:2.5rem;margin-bottom:0.5rem;">⚡</div>
+        <h3 style="margin-bottom:0.25rem;">ISAALAB Dashboard</h3>
+        <p style="font-size:0.8rem;color:var(--text-muted);margin-bottom:1.25rem;">Inicia sesión para continuar</p>
+        <input type="text" id="loginUser" class="search-box" style="width:100%;margin-bottom:0.75rem;" placeholder="Usuario" autocomplete="username" onkeydown="if(event.key==='Enter')doLogin()">
+        <input type="password" id="loginPass" class="search-box" style="width:100%;margin-bottom:0.75rem;" placeholder="Contraseña" autocomplete="current-password" onkeydown="if(event.key==='Enter')doLogin()">
+        <div id="loginError" style="color:var(--red);font-size:0.8rem;margin-bottom:0.75rem;min-height:1rem;"></div>
+        <button class="btn btn-primary" style="width:100%;" onclick="doLogin()">🔓 Iniciar sesión</button>
+    </div></div>
 
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
     <script>
@@ -320,8 +440,64 @@
             en:{cpu:'CPU',ram:'RAM',disk:'DISK',containers:'🐳 Containers',name:'Name',image:'Image',statusCol:'Status',ports:'Ports',actions:'Actions',loading:'Loading...',error:'Error',online:'🟢 Online',offline:'🔴 Offline',restart:'Restart',start:'Start',stop:'Stop',logs:'Logs',details:'Details',loadMore:'+ Load more',search:'🔍 Search...',confirmRestart:'Restart',confirmStart:'Start',confirmStop:'Stop',logTitle:'📋 Logs',detailTitle:'📦 Details',networkTitle:'🌐 Docker Networks',noContainers:'No containers'}
         };
         let currentLang='es',logTail=50,currentLogId=null,cpuChart=null,memChart=null;
+        let containerData=null,execTargetId=null,wifiTargetSsid=null;
+        let authToken=sessionStorage.getItem('dashAuth')||null;
 
         function t(k){return i18n[currentLang][k]||k}
+
+        async function apiFetch(url,opts){
+            const o=opts?Object.assign({},opts):{};
+            o.headers=Object.assign({},o.headers||{});
+            if(authToken)o.headers['Authorization']='Basic '+authToken;
+            const res=await fetch(url,o);
+            if(res.status===401){
+                authToken=null;
+                sessionStorage.removeItem('dashAuth');
+                document.getElementById('logoutBtn').style.display='none';
+                showLogin('🔒 La sesión expiró, vuelve a iniciar sesión');
+                throw new Error('Unauthorized');
+            }
+            return res;
+        }
+        function showLogin(msg){
+            document.getElementById('loginModal').style.display='block';
+            if(msg)document.getElementById('loginError').textContent=msg;
+            setTimeout(()=>{document.getElementById('loginUser').focus();},50);
+        }
+        async function doLogin(){
+            const u=document.getElementById('loginUser').value.trim();
+            const p=document.getElementById('loginPass').value;
+            document.getElementById('loginError').textContent='';
+            if(!u||!p){document.getElementById('loginError').textContent='Ingresa usuario y contraseña';return;}
+            authToken=btoa(u+':'+p);
+            try{
+                const res=await apiFetch('/api/system');
+                if(!res.ok)throw new Error('HTTP '+res.status);
+                sessionStorage.setItem('dashAuth',authToken);
+                document.getElementById('loginModal').style.display='none';
+                document.getElementById('loginError').textContent='';
+                document.getElementById('loginPass').value='';
+                toast('✅ Sesión iniciada','success');
+                startApp();
+            }catch(e){
+                authToken=null;
+                document.getElementById('loginError').textContent='Credenciales incorrectas';
+            }
+        }
+        function doLogout(){
+            authToken=null;
+            sessionStorage.removeItem('dashAuth');
+            document.getElementById('logoutBtn').style.display='none';
+            document.getElementById('loginUser').value='';
+            document.getElementById('loginPass').value='';
+            document.getElementById('loginError').textContent='';
+            showLogin('Sesión cerrada');
+        }
+        function startApp(){
+            document.getElementById('logoutBtn').style.display='';
+            loadIp();load();loadSystemDetails();
+            if(!window.__appInterval)window.__appInterval=setInterval(load,5000);
+        }
 
         function toggleLang(){
             currentLang=currentLang==='es'?'en':'es';
@@ -341,10 +517,10 @@
             const el=document.createElement('div');
             el.className='toast toast-'+type;el.textContent=msg;
             c.appendChild(el);
-            setTimeout(()=>{el.classList.add('toast-out');setTimeout(()=>el.remove(),300)},3000);
+            setTimeout(()=>{el.classList.add('toast-out');setTimeout(()=>el.remove(),300)},3500);
         }
         function closeModal(id){document.getElementById(id).style.display='none'}
-        window.onclick=function(e){if(e.target.classList.contains('modal'))e.target.style.display='none'}
+        window.onclick=function(e){if(e.target.classList.contains('modal')&&e.target.id!=='loginModal')e.target.style.display='none'}
 
         function switchTab(id){
             document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('active',t.dataset.tab===id));
@@ -352,6 +528,8 @@
             if(id==='procesos')loadProcesses();
             if(id==='puertos')loadPorts();
             if(id==='servicios')loadServices();
+            if(id==='wifi'){loadWifiStatus();loadWifiConnections();}
+            if(id==='monitor'){loadPowerStatus();loadKeyboardStatus();loadAptStatus();}
         }
 
         function setGauge(circleId,textId,percent,color){
@@ -363,7 +541,7 @@
 
         async function loadSystem(){
             try{
-                const res=await fetch('/api/system');
+                const res=await apiFetch('/api/system');
                 if(!res.ok)throw new Error('HTTP '+res.status);
                 const info=await res.json();
                 if(info.error)throw new Error(info.error);
@@ -385,15 +563,29 @@
 
         async function loadIp(){
             try{
-                const res=await fetch('/api/system/ip');
-                if(res.ok){
-                    const data=await res.json();
-                    document.getElementById('serverIp').textContent=data.local+':'+window.location.port;
-                    if(data.tailscale)document.getElementById('tailscaleIp').textContent='🌐 TS: '+data.tailscale;
-                    return;
-                }
+                const res=await apiFetch('/api/system/ip');
+                if(!res.ok)return;
+                const data=await res.json();
+                const local=(data.local&&data.local!=='unknown')?data.local:(data.hostname||window.location.hostname);
+                const ip=local+(window.location.port?':'+window.location.port:'');
+                document.getElementById('serverIp').textContent=data.hostname?(data.hostname+' · '+ip):ip;
+                const ts=(data.tailscale||'').split('\n').filter(l=>l&&!l.startsWith('fe80:')).join(' ');
+                if(ts)document.getElementById('tailscaleIp').textContent='🌐 TS: '+ts;
             }catch(e){}
-            document.getElementById('serverIp').textContent=window.location.hostname||window.location.host;
+        }
+
+        async function loadSystemDetails(){
+            try{
+                const res=await apiFetch('/api/system/details');
+                if(!res.ok)return;
+                const d=await res.json();
+                const chips=[
+                    ['🖥',d.hostname],['🐧',d.os],['🧠',d.cpuModel],
+                    ['⚙',d.cpuCores+' núcleos'],['💾',d.kernel],['📈',d.load]
+                ];
+                document.getElementById('systemDetails').innerHTML=chips.map(([i,v])=>
+                    '<span class="detail-chip">'+i+' <strong>'+(v||'—')+'</strong></span>').join('');
+            }catch(e){}
         }
 
         function initCharts(){
@@ -411,42 +603,140 @@
             chart.update();
         }
 
+        // ---------- Contenedores agrupados ----------
         async function loadContainers(){
             try{
-                const res=await fetch('/api/docker/containers');
+                const res=await apiFetch('/api/docker/containers/grouped');
                 if(!res.ok)throw new Error('HTTP '+res.status);
-                const containers=await res.json();
-                const tbody=document.getElementById('containers');
-                if(!containers.length){tbody.innerHTML='<tr><td colspan="8" class="loading">'+t('noContainers')+'</td></tr>';return;}
-                tbody.innerHTML='';
-                containers.forEach(c=>{
-                    const isUp=c.status.startsWith('Up'),isPaused=c.status.startsWith('Paused');
-                    const bc=isUp?'badge-up':isPaused?'badge-paused':'badge-exited';
-                    const icon=isUp?'🟢':isPaused?'🟡':'🔴';
-                    const sc=isUp?'status-up':isPaused?'status-paused':'status-exited';
-                    tbody.innerHTML+='<tr data-name="'+c.name.toLowerCase()+'">'+
-                        '<td><span class="badge '+bc+'">'+icon+'</span></td>'+
-                        '<td><strong>'+c.name+'</strong></td>'+
-                        '<td style="color:var(--text-muted)">'+c.image+'</td>'+
-                        '<td class="'+sc+'">'+c.status+'</td>'+
-                        '<td style="color:var(--text-muted);font-size:0.8rem;">'+(c.ports||'—')+'</td>'+
-                        '<td id="cpu-'+c.name+'" style="font-family:monospace">-</td>'+
-                        '<td id="mem-'+c.name+'" style="font-family:monospace">-</td>'+
-                        '<td><div class="action-group">'+
-                            '<button class="action-btn logs" onclick="showLogs(\''+c.name+'\')">📋</button>'+
-                            '<button class="action-btn details" onclick="showDetails(\''+c.name+'\')">🔍</button>'+
-                            '<button class="action-btn start" onclick="execAction(\'start\',\''+c.name+'\')">▶</button>'+
-                            '<button class="action-btn stop" onclick="execAction(\'stop\',\''+c.name+'\')">⏹</button>'+
-                            '<button class="action-btn restart" onclick="execAction(\'restart\',\''+c.name+'\')">🔄</button>'+
-                        '</div></td></tr>';
-                });
-                filterContainers();
+                containerData=await res.json();
+                renderContainers();
             }catch(e){document.getElementById('containers').innerHTML='<tr><td colspan="8" class="error">'+t('error')+'</td></tr>'}
+        }
+
+        function getCollapsedGroups(){
+            const set=new Set();
+            document.querySelectorAll('#containers tr.group-header.collapsed').forEach(h=>set.add(h.dataset.group));
+            return set;
+        }
+        function applyCollapsed(set){
+            set.forEach(key=>{
+                const h=document.querySelector('#containers tr.group-header[data-group="'+key+'"]');
+                if(h){h.classList.add('collapsed');h.querySelector('.group-toggle').textContent='▸';}
+            });
+            document.querySelectorAll('#containers tr.group-container').forEach(r=>{
+                const h=document.querySelector('#containers tr.group-header[data-group="'+r.dataset.group+'"]');
+                if(h&&h.classList.contains('collapsed'))r.style.display='none';
+            });
+        }
+
+        function renderContainers(){
+            const tbody=document.getElementById('containers');
+            const data=containerData;
+            if(!data||data.total===0){tbody.innerHTML='<tr><td colspan="8" class="loading">'+t('noContainers')+'</td></tr>';return;}
+            const collapsed=getCollapsedGroups();
+            let html='';
+            html+='<tr class="summary-row"><td colspan="8">🐳 <strong>'+data.total+'</strong> contenedores · 🟢 <strong>'+data.running+'</strong> en ejecución · 🔴 <strong>'+data.stopped+'</strong> detenidos</td></tr>';
+            data.groups.forEach(g=>{
+                html+=groupHeaderRow(g,g.project);
+                g.containers.forEach(c=>html+=containerRow(c,g.project));
+            });
+            if(data.standalone&&data.standalone.length){
+                const sum={
+                    total:data.standalone.length,
+                    running:data.standalone.filter(c=>c.state==='running').length,
+                    exited:data.standalone.filter(c=>c.state==='exited').length,
+                    paused:data.standalone.filter(c=>c.state==='paused').length
+                };
+                html+=groupHeaderRow({project:'__standalone__',summary:sum},'📦 Individuales');
+                data.standalone.forEach(c=>html+=containerRow(c,'__standalone__'));
+            }
+            tbody.innerHTML=html;
+            applyCollapsed(collapsed);
+            filterContainers();
+        }
+
+        function groupHeaderRow(g,displayName){
+            const key=g.project,name=displayName||g.project,sum=g.summary;
+            return '<tr class="group-header" data-group="'+key+'" onclick="toggleGroup(this)">'+
+                '<td colspan="8">'+
+                '<span class="group-toggle">▾</span> <strong>'+name+'</strong> '+
+                '<span class="badge badge-up" style="margin-left:0.4rem;">🟢 '+sum.running+'/'+sum.total+'</span>'+
+                (sum.paused>0?' <span class="badge badge-paused">🟡 '+sum.paused+'</span>':'')+
+                (sum.exited>0?' <span class="badge badge-exited">🔴 '+sum.exited+'</span>':'')+
+                '<span class="action-group" style="float:right;">'+
+                '<button class="action-btn start" title="Iniciar grupo" onclick="event.stopPropagation();execGroup(\'start\',\''+key+'\')">▶ Grupo</button>'+
+                '<button class="action-btn stop" title="Detener grupo" onclick="event.stopPropagation();execGroup(\'stop\',\''+key+'\')">⏹ Grupo</button>'+
+                '<button class="action-btn restart" title="Reiniciar grupo" onclick="event.stopPropagation();execGroup(\'restart\',\''+key+'\')">🔄 Grupo</button>'+
+                '</span></td></tr>';
+        }
+
+        function containerRow(c,groupKey){
+            const isUp=c.state==='running',isPaused=c.state==='paused';
+            const bc=isUp?'badge-up':isPaused?'badge-paused':'badge-exited';
+            const icon=isUp?'🟢':isPaused?'🟡':'🔴';
+            const sc=isUp?'status-up':isPaused?'status-paused':'status-exited';
+            return '<tr data-name="'+c.name.toLowerCase()+'" data-group="'+groupKey+'" class="group-container">'+
+                '<td><span class="badge '+bc+'">'+icon+'</span></td>'+
+                '<td><strong>'+c.name+'</strong></td>'+
+                '<td style="color:var(--text-muted)">'+c.image+'</td>'+
+                '<td class="'+sc+'">'+c.status+'</td>'+
+                '<td style="color:var(--text-muted);font-size:0.8rem;">'+(c.ports||'—')+'</td>'+
+                '<td id="cpu-'+c.name+'" style="font-family:monospace">-</td>'+
+                '<td id="mem-'+c.name+'" style="font-family:monospace">-</td>'+
+                '<td><div class="action-group">'+
+                    '<button class="action-btn logs" onclick="showLogs(\''+c.name+'\')" title="Logs">📋</button>'+
+                    '<button class="action-btn details" onclick="showDetails(\''+c.name+'\')" title="Detalles">🔍</button>'+
+                    '<button class="action-btn" style="background:rgba(96,165,250,0.2);color:#60a5fa;" onclick="showExec(\''+c.name+'\')" title="Ejecutar comando">⌨</button>'+
+                    (c.state!=='running'?'<button class="action-btn start" onclick="execAction(\'start\',\''+c.name+'\')" title="Iniciar">▶</button>':'')+
+                    (c.state==='paused'?'<button class="action-btn start" onclick="execAction(\'unpause\',\''+c.name+'\')" title="Reanudar">⏯</button>':'')+
+                    (isUp?'<button class="action-btn" style="background:rgba(250,204,21,0.2);color:#facc15;" onclick="execAction(\'pause\',\''+c.name+'\')" title="Pausar">⏸</button>':'')+
+                    '<button class="action-btn stop" onclick="execAction(\'stop\',\''+c.name+'\')" title="Detener">⏹</button>'+
+                    '<button class="action-btn restart" onclick="execAction(\'restart\',\''+c.name+'\')" title="Reiniciar">🔄</button>'+
+                    '<button class="action-btn danger" onclick="removeContainer(\''+c.name+'\')" title="Eliminar">🗑</button>'+
+                '</div></td></tr>';
+        }
+
+        function toggleGroup(header){
+            const key=header.dataset.group;
+            header.classList.toggle('collapsed');
+            const t=header.querySelector('.group-toggle');
+            t.textContent=header.classList.contains('collapsed')?'▸':'▾';
+            document.querySelectorAll('#containers tr.group-container[data-group="'+key+'"]').forEach(r=>{
+                r.style.display=header.classList.contains('collapsed')?'none':'';
+            });
+        }
+
+        function execGroup(action,key){
+            let ids;
+            if(key==='__standalone__')ids=containerData.standalone.map(c=>c.name);
+            else{
+                const g=containerData.groups.find(g=>g.project===key);
+                if(!g)return;
+                ids=g.containers.map(c=>c.name);
+            }
+            if(!ids.length){toast('Sin contenedores','info');return;}
+            const label={start:'iniciar',stop:'detener',restart:'reiniciar'}[action];
+            if(!confirm('⚠️ ¿'+label.toUpperCase()+' todos los contenedores del grupo "'+key+'"? ('+ids.length+')'))return;
+            apiFetch('/api/docker/batch',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action,ids})})
+                .then(r=>r.json()).then(d=>{
+                    if(d.status==='ok'){toast('✅ Grupo "'+key+'" '+label+'do','success');loadContainers();}
+                    else toast('❌ '+(d.error||d.output||'Error'),'error');
+                }).catch(()=>toast('❌ Error','error'));
+        }
+
+        async function pruneContainers(){
+            if(!confirm('⚠️ ¿Eliminar todos los contenedores detenidos? (docker container prune)'))return;
+            try{
+                const res=await apiFetch('/api/docker/prune',{method:'POST'});
+                const d=await res.json();
+                toast('🧹 '+(d.output||'Limpieza completada'),'info');
+                loadContainers();
+            }catch(e){toast('❌ Error','error')}
         }
 
         async function loadStats(){
             try{
-                const res=await fetch('/api/docker/stats');
+                const res=await apiFetch('/api/docker/stats');
                 if(!res.ok)return;
                 (await res.json()).forEach(s=>{
                     ['cpu','mem'].forEach(k=>{
@@ -459,20 +749,58 @@
 
         function filterContainers(){
             const q=document.getElementById('searchInput').value.toLowerCase();
-            document.querySelectorAll('#containers tr').forEach(tr=>{
-                tr.style.display=(tr.dataset.name||'').includes(q)?'':'none';
+            if(q){
+                document.querySelectorAll('#containers tr.group-header').forEach(h=>{
+                    h.classList.remove('collapsed');
+                    h.querySelector('.group-toggle').textContent='▾';
+                });
+            }
+            document.querySelectorAll('#containers tr.group-container').forEach(tr=>{
+                const match=(tr.dataset.name||'').includes(q);
+                const header=document.querySelector('#containers tr.group-header[data-group="'+tr.dataset.group+'"]');
+                const collapsed=header&&header.classList.contains('collapsed');
+                tr.style.display=(match&&!collapsed)?'':'none';
             });
         }
 
         async function execAction(action,id){
-            const msgs={restart:t('confirmRestart'),start:t('confirmStart'),stop:t('confirmStop')};
+            const msgs={restart:t('confirmRestart'),start:t('confirmStart'),stop:t('confirmStop'),pause:'¿Pausar',unpause:'¿Reanudar'};
             if(!confirm(msgs[action]+' '+id+'?'))return;
             try{
-                const res=await fetch('/api/docker/'+action+'/'+id,{method:'POST'});
+                const res=await apiFetch('/api/docker/'+action+'/'+id,{method:'POST'});
                 const data=await res.json();
-                if(data.status==='ok'){toast('✅ '+action+' '+id,'success');loadContainers();}
-                else toast('❌ '+action+' falló','error');
+                if(data.status==='ok'){toast('✅ '+action+' '+id,'success');loadContainers();loadStats();}
+                else toast('❌ '+(data.error||'falló'),'error');
             }catch(e){toast('❌ Error','error')}
+        }
+
+        async function removeContainer(id){
+            if(!confirm('⚠️ ¿Eliminar el contenedor "'+id+'"? (recomendado detenerlo antes)'))return;
+            const force=confirm('¿Forzar eliminación aunque esté en ejecución?');
+            try{
+                const res=await apiFetch('/api/docker/remove/'+id+'?force='+force,{method:'POST'});
+                const d=await res.json();
+                if(d.status==='ok'){toast('🗑 Contenedor '+id+' eliminado','success');loadContainers();}
+                else toast('❌ '+(d.error||'Error'),'error');
+            }catch(e){toast('❌ Error','error')}
+        }
+
+        function showExec(id){
+            execTargetId=id;
+            document.getElementById('execTitle').textContent='⌨ Ejecutar en '+id;
+            document.getElementById('execCommand').value='';
+            document.getElementById('execResult').textContent='—';
+            document.getElementById('execModal').style.display='block';
+        }
+        async function runExec(){
+            const command=document.getElementById('execCommand').value;
+            if(!command)return;
+            document.getElementById('execResult').textContent='Ejecutando...';
+            try{
+                const res=await apiFetch('/api/docker/exec/'+execTargetId,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({command})});
+                const d=await res.json();
+                document.getElementById('execResult').textContent=d.output||d.error||JSON.stringify(d,null,2);
+            }catch(e){document.getElementById('execResult').textContent='Error'}
         }
 
         async function showLogs(id){
@@ -484,7 +812,7 @@
         }
         async function fetchLogs(id,tail){
             try{
-                const res=await fetch('/api/docker/logs/'+id+'?tail='+tail);
+                const res=await apiFetch('/api/docker/logs/'+id+'?tail='+tail);
                 if(!res.ok)throw new Error('HTTP '+res.status);
                 document.getElementById('logContent').textContent=(await res.json()).join('\n');
             }catch(e){document.getElementById('logContent').textContent='Error'}
@@ -502,7 +830,7 @@
             document.getElementById('detailTitle').textContent='📦 '+id;
             document.getElementById('detailContent').textContent=t('loading');
             try{
-                const res=await fetch('/api/docker/inspect/'+id);
+                const res=await apiFetch('/api/docker/inspect/'+id);
                 if(!res.ok)throw new Error('HTTP '+res.status);
                 document.getElementById('detailContent').textContent=JSON.stringify(await res.json(),null,2);
             }catch(e){document.getElementById('detailContent').textContent='Error'}
@@ -513,12 +841,12 @@
             document.getElementById('networkTitle').textContent='🌐 Redes Docker';
             document.getElementById('networkList').innerHTML='<div class="loading">Cargando...</div>';
             try{
-                const res=await fetch('/api/docker/networks');
+                const res=await apiFetch('/api/docker/networks');
                 if(!res.ok)throw new Error('HTTP '+res.status);
                 const networks=await res.json();
                 let html='';
                 for(const net of networks){
-                    const nr=await fetch('/api/docker/networks/'+net.id);
+                    const nr=await apiFetch('/api/docker/networks/'+net.id);
                     const nd=await nr.json();
                     const ct=nd.Containers||{};
                     html+='<div class="monitor-card" style="text-align:left;margin-bottom:0.75rem;">'+
@@ -534,38 +862,321 @@
             }catch(e){document.getElementById('networkList').innerHTML='<div class="error">Error</div>'}
         }
 
+        async function showImages(){
+            document.getElementById('imagesModal').style.display='block';
+            document.getElementById('imagesList').innerHTML='<div class="loading">Cargando...</div>';
+            try{
+                const res=await apiFetch('/api/docker/images');
+                if(!res.ok)throw new Error('HTTP '+res.status);
+                const imgs=await res.json();
+                document.getElementById('imagesList').innerHTML=imgs.map(i=>
+                    '<div class="monitor-card" style="text-align:left;margin-bottom:0.5rem;padding:0.75rem 1rem;">'+
+                    '<strong>'+i.repository+':'+i.tag+'</strong> <span class="text-mono" style="color:var(--text-muted);font-size:0.75rem;">'+i.id+'</span>'+
+                    '<span style="float:right;color:var(--text-muted);">'+i.size+'</span></div>').join('')
+                    ||'<div class="loading">Sin imágenes</div>';
+            }catch(e){document.getElementById('imagesList').innerHTML='<div class="error">Error</div>'}
+        }
+
+        // ---------- Monitor / Potencia ----------
         async function monitorOn(){
             try{
-                const res=await fetch('/api/system/monitor/on',{method:'POST'});
+                const res=await apiFetch('/api/system/monitor/on',{method:'POST'});
                 const data=await res.json();
-                document.getElementById('monitorStatus').textContent='Estado: 🟢 Encendido ('+data.exitCode+')';
-                toast('🖥 Monitor encendido','success');
+                toast('🖥 Monitor encendido (vbetool dpms on)','success');
+                loadMonitorStatus();
             }catch(e){toast('❌ Error','error')}
         }
         async function monitorOff(){
             try{
-                const res=await fetch('/api/system/monitor/off',{method:'POST'});
+                const res=await apiFetch('/api/system/monitor/off',{method:'POST'});
                 const data=await res.json();
-                document.getElementById('monitorStatus').textContent='Estado: 🔴 Apagado ('+data.exitCode+')';
-                toast('🖥 Monitor apagado','info');
+                toast('🖥 Monitor apagado (vbetool dpms off)','info');
+                loadMonitorStatus();
             }catch(e){toast('❌ Error','error')}
         }
         async function powerAction(action){
             const labels={reboot:'REINICIAR',shutdown:'APAGAR'};
-            if(!confirm('⚠️ ¿Estás seguro de '+labels[action]+' el servidor?'))return;
+            if(!confirm('⚠️ ¿Estás seguro de '+labels[action]+' el servidor AHORA?'))return;
             try{
-                const res=await fetch('/api/system/power/'+action,{method:'POST'});
+                const res=await apiFetch('/api/system/power/'+action,{method:'POST'});
                 const data=await res.json();
                 document.getElementById('powerLog').textContent=JSON.stringify(data,null,2);
                 toast('🔧 Comando ejecutado','info');
             }catch(e){toast('❌ Error','error')}
         }
+        async function schedulePower(mode){
+            const minutes=parseInt(document.getElementById('powerMinutes').value)||1;
+            const labels={reboot:'REINICIO',shutdown:'APAGADO'};
+            if(!confirm('⚠️ ¿Programar '+labels[mode]+' del servidor en '+minutes+' min?'))return;
+            try{
+                const res=await apiFetch('/api/system/power/'+mode+'/schedule?minutes='+minutes,{method:'POST'});
+                const d=await res.json();
+                document.getElementById('powerLog').textContent=JSON.stringify(d,null,2);
+                if(d.status==='ok'){toast('⏱ '+labels[mode]+' programado en '+minutes+' min','info');loadPowerStatus();}
+                else toast('❌ '+(d.output||'Error'),'error');
+            }catch(e){toast('❌ Error','error')}
+        }
+        async function cancelPower(){
+            if(!confirm('⚠️ ¿Cancelar el apagado/reinicio programado?'))return;
+            try{
+                const res=await apiFetch('/api/system/power/cancel',{method:'POST'});
+                const d=await res.json();
+                document.getElementById('powerLog').textContent=JSON.stringify(d,null,2);
+                toast('✖ Programación cancelada','info');
+                loadPowerStatus();
+            }catch(e){toast('❌ Error','error')}
+        }
+        async function loadPowerStatus(){
+            try{
+                const res=await apiFetch('/api/system/power/status');
+                const d=await res.json();
+                const el=document.getElementById('powerScheduleStatus');
+                if(d.scheduled){
+                    const when=new Date(d.when).toLocaleString();
+                    const mins=d.timestamp?Math.max(0,Math.round((d.timestamp-Date.now())/60000)):'?';
+                    el.innerHTML='⏳ <span style="color:var(--yellow);font-weight:600;">Programado</span> para <strong>'+when+'</strong> · Modo: '+(d.mode||'—')+' · faltan <strong>'+mins+' min</strong>'+
+                        '<br><button class="action-btn danger" onclick="cancelPower()" style="margin-top:0.5rem;">✖ Cancelar programación</button>';
+                } else {
+                    el.innerHTML='Sin programación activa';
+                }
+            }catch(e){document.getElementById('powerScheduleStatus').textContent='Error al consultar estado'}
+            loadMonitorStatus();
+        }
+        async function loadMonitorStatus(){
+            try{
+                const res=await apiFetch('/api/system/monitor/status');
+                const d=await res.json();
+                const el=document.getElementById('monitorStatus');
+                const icons={encendido:'🟢',apagado:'🔴',dormido:'🌙',desconocido:'⚪'};
+                const icon=icons[d.screen]||'⚪';
+                let txt='Estado: '+icon+' '+d.screen.charAt(0).toUpperCase()+d.screen.slice(1);
+                if(d.backlight!==undefined && d.max_brightness){txt+=' · Brillo '+d.backlight+'/'+d.max_brightness;}
+                txt+=' <a href="javascript:void(0)" class="info-link" onclick="monitorInfo()" title="Ver detalle">ℹ️</a>';
+                el.innerHTML=txt;
+                window._monitorInfo=d;
+            }catch(e){document.getElementById('monitorStatus').textContent='Estado: —'}
+        }
+        function monitorInfo(){
+            const d=window._monitorInfo;
+            if(!d){toast('ℹ️ Sin datos de monitor','info');return;}
+            const session=d.graphical_session&&d.graphical_session!=='none'
+                ?'Sesión gráfica activa: <strong>'+d.graphical_session+'</strong>'
+                :'Sin sesión gráfica (headless) — la pantalla usa consola de texto';
+            alert('🖥 Estado del Monitor\n\n'
+                +'Pantalla: <b>'+d.screen+'</b>\n'.replace('<b>','').replace('</b>','')
+                +'Conectadas: '+(d.connected||'ninguna')+'\n'
+                +'Brillo: '+d.backlight+'/'+d.max_brightness+'\n'
+                +'vbetool: '+(d.has_vbetool?'disponible':'no disponible')+'\n'
+                +'Sesión: '+session.replace(/<[^>]+>/g,'')+'\n\n'
+                +'ℹ️ Nota:\n'+(d.note||''));
+        }
+        function cardInfo(card){
+            const INFO={
+                monitor:'🖥 MONITOR\n\n'
+                    +'• 🔛 Encender: ejecuta "vbetool dpms on" — despierta el monitor (solo tiene efecto con sesión gráfica activa).\n'
+                    +'• 🔴 Apagar: ejecuta "vbetool dpms off" — pone el monitor en reposo.\n'
+                    +'• En este servidor (headless, sin escritorio) estos comandos tienen efecto limitado; el estado se estima por backlight y sesión gráfica.',
+                schedule:'⏱ APAGADO / REINICIO PROGRAMADO\n\n'
+                    +'• Elige minutos y programa un reinicio o apagado automático del servidor.\n'
+                    +'• Usa el comando systemd "shutdown -r/+h +N".\n'
+                    +'• Puedes cancelarlo antes de que ocurra con "✖ Cancelar programación".',
+                inmediate:'⚡ ACCIONES INMEDIATAS\n\n'
+                    +'• 🔄 Reiniciar ahora: reinicia el servidor al instante (shutdown -r now).\n'
+                    +'• ⏻ Apagar ahora: apaga el servidor al instante (poweroff).\n'
+                    +'⚠️ ¡Estas acciones cierran TODO y pueden dejar el panel sin conexión por unos minutos!',
+                keyboard:'⌨️ TECLADO\n\n'
+                    +'• 🔒 Desactivar: bloquea el teclado físico del servidor (atributo "inhibited" del kernel).\n'
+                    +'• 🔓 Activar: lo desbloquea.\n'
+                    +'• Útil si no quieres que nadie toque teclas en el servidor.\n'
+                    +'• El estado se conserva hasta reiniciar el servidor.',
+                apt:'🧹 ACTUALIZAR SISTEMA\n\n'
+                    +'• 🔄 Actualizar lista: ejecuta "apt-get update" — solo descarga el índice de paquetes (inofensivo).\n'
+                    +'• ⬆️ Actualizar sistema: ejecuta "apt-get upgrade -y --no-install-recommends". Actualiza TODOS los paquetes del host EXCEPTO Docker, Tailscale, cloudflared y el kernel.\n'
+                    +'• Requiere escribir "CONFIRMAR" y puede tardar varios minutos.'
+            };
+            alert(INFO[card]||'Sin info');
+        }
+        async function loadKeyboardStatus(){
+            try{
+                const res=await apiFetch('/api/system/keyboard/status');
+                const d=await res.json();
+                document.getElementById('keyboardStatus').textContent='Estado: '+(d.enabled?'🔓 Activo':'🔒 Desactivado');
+            }catch(e){document.getElementById('keyboardStatus').textContent='Estado: —'}
+        }
+        async function keyboardOff(){
+            if(!confirm('⚠️ ¿Desactivar el teclado del servidor? Podrás reactivarlo desde este panel o por SSH.'))return;
+            try{
+                const res=await apiFetch('/api/system/keyboard/off',{method:'POST'});
+                const d=await res.json();
+                if(d.status==='ok'){toast('⌨️ Teclado desactivado','info');loadKeyboardStatus();}
+                else toast('❌ '+(d.output||'No se pudo desactivar'),'error');
+            }catch(e){toast('❌ Error','error')}
+        }
+        async function keyboardOn(){
+            if(!confirm('¿Activar el teclado del servidor?'))return;
+            try{
+                const res=await apiFetch('/api/system/keyboard/on',{method:'POST'});
+                const d=await res.json();
+                if(d.status==='ok'){toast('⌨️ Teclado activado','success');loadKeyboardStatus();}
+                else toast('❌ '+(d.output||'No se pudo activar'),'error');
+            }catch(e){toast('❌ Error','error')}
+        }
+        let aptTimer=null;
+        async function loadAptStatus(){
+            try{
+                const res=await apiFetch('/api/system/apt/status');
+                const d=await res.json();
+                const el=document.getElementById('aptStatus');
+                if(d.running){
+                    el.innerHTML='⏳ <span style="color:var(--yellow);font-weight:600;">Actualizando...</span>';
+                    document.getElementById('aptLog').textContent=(d.log||'—');
+                    if(!aptTimer)aptTimer=setInterval(loadAptStatus,4000);
+                }else{
+                    el.innerHTML='🟢 Al día · <strong>'+d.pending+'</strong> actualizaciones pendientes';
+                    document.getElementById('aptLog').textContent=(d.log||'—');
+                    if(aptTimer){clearInterval(aptTimer);aptTimer=null;}
+                }
+            }catch(e){document.getElementById('aptStatus').textContent='Error al consultar actualizaciones'}
+        }
+        async function aptUpdate(){
+            if(!confirm('¿Actualizar la lista de paquetes? (apt update)'))return;
+            try{
+                const res=await apiFetch('/api/system/apt/update',{method:'POST'});
+                const d=await res.json();
+                document.getElementById('aptStatus').innerHTML='⏳ <span style="color:var(--yellow);font-weight:600;">Actualizando lista...</span>';
+                toast('🔄 Actualizando lista de paquetes','info');
+                loadAptStatus();
+            }catch(e){toast('❌ Error','error')}
+        }
+        async function aptUpgrade(){
+            const typed=prompt('⚠️ ACTUALIZAR EL SISTEMA DEL SERVIDOR\n\nEste comando actualiza TODOS los paquetes del host, '+
+                'EXCEPTO Docker, Tailscale, cloudflared y el kernel.\n\n'+
+                'Escribe CONFIRMAR para continuar:','');
+            if(typed!=='CONFIRMAR'){toast('❌ Actualización cancelada','error');return;}
+            try{
+                const res=await apiFetch('/api/system/apt/upgrade',{method:'POST'});
+                const d=await res.json();
+                document.getElementById('aptStatus').innerHTML='⏳ <span style="color:var(--yellow);font-weight:600;">Actualizando sistema...</span>';
+                toast('⬆️ Actualizando sistema','info');
+                loadAptStatus();
+            }catch(e){toast('❌ Error','error')}
+        }
 
+        // ---------- WiFi ----------
+        function signalBars(signal){
+            const p=parseInt(signal)||0;
+            const n=p>75?4:p>50?3:p>25?2:1;
+            return '▂▂▂▂'.slice(0,n)+'▁▁▁▁'.slice(0,4-n);
+        }
+        async function loadWifiStatus(){
+            try{
+                const res=await apiFetch('/api/wifi/status');
+                if(!res.ok)throw new Error('HTTP '+res.status);
+                const s=await res.json();
+                document.getElementById('wifiEnabled').checked=!!s.enabled;
+                document.getElementById('wifiStatusDetail').textContent='Estado: '+(s.enabled?'🟢 Activa':'🔴 Desactivada')+' · Dispositivo: '+(s.device||'—');
+                document.getElementById('wifiConnected').innerHTML=s.connected
+                    ?'Conectado a: <strong style="color:var(--green);">'+s.ssid+'</strong>'
+                    :'No conectado a ninguna red';
+            }catch(e){
+                document.getElementById('wifiStatusDetail').textContent='Error al detectar la tarjeta WiFi';
+            }
+        }
+        async function toggleWifi(on){
+            try{
+                const res=await apiFetch('/api/wifi/'+(on?'enable':'disable'),{method:'POST'});
+                const d=await res.json();
+                if(d.status==='ok'){toast(on?'📶 Tarjeta WiFi activada':'📶 Tarjeta WiFi desactivada',on?'success':'info');}
+                else toast('❌ '+(d.output||'Error'),'error');
+                loadWifiStatus();
+            }catch(e){toast('❌ Error','error');loadWifiStatus();}
+        }
+        async function scanWifi(){
+            const body=document.getElementById('wifiNetworks');
+            body.innerHTML='<tr><td colspan="5" class="loading">📡 Escaneando redes...</td></tr>';
+            try{
+                const res=await apiFetch('/api/wifi/scan');
+                if(!res.ok)throw new Error('HTTP '+res.status);
+                const nets=await res.json();
+                body.innerHTML='';
+                if(!nets.length){body.innerHTML='<tr><td colspan="5" class="loading">Sin redes encontradas</td></tr>';return;}
+                nets.forEach(n=>{
+                    const safe=n.ssid.replace(/'/g,"\\'");
+                    body.innerHTML+='<tr>'+
+                        '<td class="text-mono" title="Señal '+n.signal+'%">'+signalBars(n.signal)+' <span style="color:var(--text-muted);font-size:0.7rem;">'+n.signal+'%</span></td>'+
+                        '<td><strong>'+n.ssid+'</strong>'+(n.connected?' <span class="badge badge-up">Conectado</span>':'')+'</td>'+
+                        '<td>'+(n.security==='Abierta'?'<span class="badge badge-up">Abierta</span>':'<span class="badge badge-paused">🔒 '+n.security+'</span>')+'</td>'+
+                        '<td class="text-mono">CH '+n.channel+' · '+(n.freq>=5000?'5GHz':'2.4GHz')+'</td>'+
+                        '<td><button class="action-btn start" onclick="openConnectModal(\''+safe+'\',\''+n.security+'\')">🔗 Conectar</button></td>'+
+                    '</tr>';
+                });
+            }catch(e){body.innerHTML='<tr><td colspan="5" class="error">Error al escanear redes</td></tr>'}
+        }
+        function openConnectModal(ssid,security){
+            wifiTargetSsid=ssid;
+            document.getElementById('wifiConnectSsid').value=ssid;
+            document.getElementById('wifiConnectPass').value='';
+            document.getElementById('wifiConnectPass').disabled=(security==='Abierta');
+            document.getElementById('wifiConnectTitle').textContent='🔑 Conectar a "'+ssid+'"'+(security==='Abierta'?' (red abierta)':'');
+            document.getElementById('wifiConnectModal').style.display='block';
+        }
+        async function connectWifi(){
+            const ssid=wifiTargetSsid;
+            if(!ssid)return;
+            const password=document.getElementById('wifiConnectPass').value;
+            try{
+                const res=await apiFetch('/api/wifi/connect',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({ssid,password})});
+                const d=await res.json();
+                if(d.status==='ok'){toast('✅ Conectado a "'+ssid+'"','success');closeModal('wifiConnectModal');loadWifiStatus();}
+                else toast('❌ '+(d.output||'No se pudo conectar'),'error');
+            }catch(e){toast('❌ Error','error')}
+        }
+        async function disconnectWifi(){
+            if(!confirm('¿Desconectar la red WiFi actual?'))return;
+            try{
+                const res=await apiFetch('/api/wifi/disconnect',{method:'POST'});
+                const d=await res.json();
+                if(d.status==='ok'){toast('✖ Desconectado','info');loadWifiStatus();}
+                else toast('❌ '+(d.output||'Error'),'error');
+            }catch(e){toast('❌ Error','error')}
+        }
+        async function loadWifiConnections(){
+            const body=document.getElementById('wifiSaved');
+            body.innerHTML='<tr><td colspan="5" class="loading">Cargando...</td></tr>';
+            try{
+                const res=await apiFetch('/api/wifi/connections');
+                if(!res.ok)throw new Error('HTTP '+res.status);
+                const cons=await res.json();
+                body.innerHTML='';
+                if(!cons.length){body.innerHTML='<tr><td colspan="5" class="loading">No hay redes guardadas</td></tr>';return;}
+                cons.forEach(c=>{
+                    const safe=c.name.replace(/'/g,"\\'");
+                    body.innerHTML+='<tr>'+
+                        '<td>'+c.name+'</td>'+
+                        '<td class="text-mono">'+(c.id||'—')+'</td>'+
+                        '<td class="text-mono">'+(c.flags||'—')+'</td>'+
+                        '<td><span class="badge badge-up">Guardada</span></td>'+
+                        '<td><button class="action-btn danger" onclick="forgetWifi(\''+safe+'\')" title="Olvidar red">🗑</button></td>'+
+                    '</tr>';
+                });
+            }catch(e){body.innerHTML='<tr><td colspan="5" class="error">Error</td></tr>'}
+        }
+        async function forgetWifi(name){
+            if(!confirm('¿Olvidar la red "'+name+'"?'))return;
+            try{
+                const res=await apiFetch('/api/wifi/forget/'+encodeURIComponent(name),{method:'POST'});
+                const d=await res.json();
+                if(d.status==='ok'){toast('🗑 Red olvidada: '+name,'success');loadWifiConnections();}
+                else toast('❌ '+(d.output||'Error'),'error');
+            }catch(e){toast('❌ Error','error')}
+        }
+
+        // ---------- Procesos / Puertos / Servicios ----------
         async function loadProcesses(){
             const body=document.getElementById('procesosBody');
             body.innerHTML='<tr><td colspan="6" class="loading">Cargando...</td></tr>';
             try{
-                const res=await fetch('/api/system/processes');
+                const res=await apiFetch('/api/system/processes');
                 if(!res.ok)throw new Error('HTTP '+res.status);
                 const procs=await res.json();
                 body.innerHTML='';
@@ -585,7 +1196,7 @@
         async function killProcess(pid){
             if(!confirm('¿Matar proceso '+pid+'?'))return;
             try{
-                const res=await fetch('/api/system/processes/'+pid+'/kill',{method:'POST'});
+                const res=await apiFetch('/api/system/processes/'+pid+'/kill',{method:'POST'});
                 const data=await res.json();
                 if(data.status==='ok'){toast('✅ Proceso '+pid+' eliminado','success');loadProcesses();}
                 else toast('❌ Error al matar '+pid,'error');
@@ -596,7 +1207,7 @@
             const body=document.getElementById('puertosBody');
             body.innerHTML='<tr><td colspan="4" class="loading">Cargando...</td></tr>';
             try{
-                const res=await fetch('/api/system/ports');
+                const res=await apiFetch('/api/system/ports');
                 if(!res.ok)throw new Error('HTTP '+res.status);
                 const ports=await res.json();
                 body.innerHTML='';
@@ -615,7 +1226,7 @@
             const body=document.getElementById('serviciosBody');
             body.innerHTML='<tr><td colspan="4" class="loading">Cargando...</td></tr>';
             try{
-                const res=await fetch('/api/system/services');
+                const res=await apiFetch('/api/system/services');
                 if(!res.ok)throw new Error('HTTP '+res.status);
                 const svcs=await res.json();
                 body.innerHTML='';
@@ -632,15 +1243,15 @@
         }
         async function restartService(name){
             try{
-                const res=await fetch('/api/system/services/'+name+'/restart',{method:'POST'});
+                const res=await apiFetch('/api/system/services/'+name+'/restart',{method:'POST'});
                 const data=await res.json();
                 if(data.status==='ok'){toast('✅ '+name+' reiniciado','success');loadServices();}
                 else toast('❌ Error al reiniciar '+name,'error');
             }catch(e){toast('❌ Error','error')}
         }
 
-        async function load(){await loadSystem();await loadContainers();await loadStats()}
-        loadIp();load();setInterval(load,5000);
+        async function load(){await loadSystem();await loadContainers();await loadStats();await loadPowerStatus();loadIp()}
+        if(authToken)startApp();else showLogin();
     </script>
 </body>
 </html>
