@@ -11,10 +11,11 @@ import java.util.List;
 @Service
 public class DockerLogsService {
 
-    public List<String> getLogs(String containerId, int tail) throws IOException {
+    public List<String> getLogs(String containerId, int tail) throws IOException, InterruptedException {
         ProcessBuilder pb = new ProcessBuilder(
                 "docker", "logs", "--tail", String.valueOf(tail), containerId
         );
+        pb.redirectErrorStream(true);
         Process process = pb.start();
 
         try (BufferedReader reader = new BufferedReader(
@@ -25,11 +26,12 @@ public class DockerLogsService {
             while ((line = reader.readLine()) != null) {
                 logs.add(line);
             }
+            process.waitFor();
             return logs;
         }
     }
 
-    public List<String> getLogs(String containerId) throws IOException {
+    public List<String> getLogs(String containerId) throws IOException, InterruptedException {
         return getLogs(containerId, 100);
     }
 }

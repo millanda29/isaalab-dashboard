@@ -5,5 +5,8 @@ public record ContainerInfo(
         String name,
         String image,
         String status,
-        String ports
+        String ports,
+        String project,
+        String state,
+        String created
 ) {}
