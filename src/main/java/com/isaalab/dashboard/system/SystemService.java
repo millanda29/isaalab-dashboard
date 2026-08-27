@@ -103,6 +103,20 @@ public class SystemService {
         return Map.of("status", out.contains("error") ? "error" : "ok", "service", name);
     }
 
+    public Map<String, Object> getDetails() throws IOException, InterruptedException {
+        Map<String, Object> d = new java.util.LinkedHashMap<>();
+        d.put("hostname", execHost("hostname"));
+        d.put("kernel", execHost("uname", "-r"));
+        d.put("architecture", execHost("uname", "-m"));
+        d.put("os", execHost("sh", "-c", ". /etc/os-release; echo \"$PRETTY_NAME\""));
+        d.put("uptime", getUptime());
+        d.put("load", execHost("cat", "/proc/loadavg"));
+        d.put("cpuModel", execHost("sh", "-c", "grep 'model name' /proc/cpuinfo | head -1 | cut -d: -f2 | xargs"));
+        d.put("cpuCores", execHost("sh", "-c", "nproc"));
+        d.put("uptimeSeconds", execHost("sh", "-c", "awk '{print int($1)}' /proc/uptime"));
+        return d;
+    }
+
     public Map<String, String> getIp() throws IOException, InterruptedException {
         String local = execHost("sh", "-c", "hostname -I | awk '{print $1}'");
         String hostname = execHost("hostname");
