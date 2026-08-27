@@ -4,6 +4,8 @@ services:
     container_name: isaalab-dashboard
     ports:
       - "8080:8080"
+    env_file:
+      - .env
     volumes:
       - /var/run/docker.sock:/var/run/docker.sock
       - /usr/bin/nsenter:/usr/bin/nsenter:ro

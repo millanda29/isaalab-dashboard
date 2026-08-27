@@ -52,11 +52,15 @@ http://localhost:8080
 
 ## 🔐 Credenciales
 
-| Usuario | Contraseña |
-|---------|------------|
-| `millanda29` | `isaalab2026` |
-
-> ⚠️ Cambia las credenciales en `application.properties` antes de producción.
+> Las credenciales no están versionadas. Se definen localmente en el archivo `.env` del proyecto
+> (ignorado por git) con las variables:
+>
+> ```
+> APP_SECURITY_USERNAME=tu_usuario
+> APP_SECURITY_PASSWORD=tu_password
+> ```
+>
+> ⚠️ Rota el password si antes estaba hardcodeado en este repositorio.
 
 ## 📡 API
 
