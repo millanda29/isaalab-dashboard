@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>ISAALAB Dashboard</title>
+    <title>ISAALAB Command Center</title>
     <link rel="icon" type="image/png" href="/favicon.png">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -12,510 +12,780 @@
 </head>
 <body>
     <div class="toast-container" id="toastContainer"></div>
+    <div class="sidebar-backdrop" id="sidebarBackdrop" onclick="closeMobileSidebar()"></div>
 
-    <div class="app-shell">
-        <!-- Top Bar -->
-        <header class="topbar">
-            <div class="brand-area">
-                <div class="brand-mark icon-lg"><i data-lucide="server"></i></div>
+    <div class="layout">
+        <!-- LEFT SIDEBAR -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sb-brand">
+                <div class="sb-brand-left">
+                    <div class="brand-mark"><i data-lucide="server"></i></div>
+                    <div class="sb-text">
+                        <div class="sb-brand-name">ISAALAB</div>
+                        <div class="sb-brand-sub" id="sidebarHostname">isaalab1</div>
+                    </div>
+                </div>
+                <button class="icon-btn ghost sb-text" onclick="toggleSidebarCollapse()" title="Contraer barra lateral">
+                    <i data-lucide="panel-left-close"></i>
+                </button>
+            </div>
+
+            <nav class="sb-nav">
                 <div>
-                    <div class="brand-title">
-                        <h1>ISAALAB</h1>
+                    <div class="sb-group-label" data-i18n="grpMonitoring">Monitoreo</div>
+                    <div class="sb-group-items">
+                        <button class="sb-item active" data-tab="resumen" onclick="switchTab('resumen')" title="Resumen">
+                            <i data-lucide="layout-dashboard"></i>
+                            <span class="sb-text" data-i18n="tabOverview">Resumen</span>
+                        </button>
+                        <button class="sb-item" data-tab="contenedores" onclick="switchTab('contenedores')" title="Contenedores Docker">
+                            <i data-lucide="boxes"></i>
+                            <span class="sb-text" data-i18n="tabContainers">Contenedores</span>
+                            <span class="sb-badge" id="sbContainerCount">0/0</span>
+                        </button>
+                        <button class="sb-item" data-tab="red" onclick="switchTab('red')" title="Red y Tailscale">
+                            <i data-lucide="network"></i>
+                            <span class="sb-text" data-i18n="tabNetwork">Red y VPN</span>
+                        </button>
+                        <button class="sb-item" data-tab="almacenamiento" onclick="switchTab('almacenamiento')" title="Almacenamiento">
+                            <i data-lucide="hard-drive"></i>
+                            <span class="sb-text" data-i18n="tabStorage">Almacenamiento</span>
+                        </button>
+                    </div>
+                </div>
+
+                <div>
+                    <div class="sb-group-label" data-i18n="grpOperations">Operaciones</div>
+                    <div class="sb-group-items">
+                        <button class="sb-item" data-tab="backups" onclick="switchTab('backups')" title="Backups">
+                            <i data-lucide="database-backup"></i>
+                            <span class="sb-text" data-i18n="tabBackups">Backups</span>
+                            <span class="sb-badge" id="sbBackupCount">—</span>
+                        </button>
+                        <button class="sb-item" data-tab="journal" onclick="switchTab('journal')" title="Logs del Host">
+                            <i data-lucide="scroll-text"></i>
+                            <span class="sb-text" data-i18n="tabJournal">Logs del Host</span>
+                        </button>
+                        <button class="sb-item" data-tab="seguridad" onclick="switchTab('seguridad')" title="Seguridad y Firewall">
+                            <i data-lucide="shield-check"></i>
+                            <span class="sb-text" data-i18n="tabSecurity">Seguridad</span>
+                        </button>
+                    </div>
+                </div>
+
+                <div>
+                    <div class="sb-group-label" data-i18n="grpSystem">Sistema</div>
+                    <div class="sb-group-items">
+                        <button class="sb-item" data-tab="monitor" onclick="switchTab('monitor')" title="Control y Energía">
+                            <i data-lucide="sliders-horizontal"></i>
+                            <span class="sb-text" data-i18n="tabControl">Control y Energía</span>
+                        </button>
+                        <button class="sb-item" data-tab="procesos" onclick="switchTab('procesos')" title="Procesos">
+                            <i data-lucide="cpu"></i>
+                            <span class="sb-text" data-i18n="tabProcesses">Procesos</span>
+                        </button>
+                        <button class="sb-item" data-tab="servicios" onclick="switchTab('servicios')" title="Servicios systemd">
+                            <i data-lucide="cog"></i>
+                            <span class="sb-text" data-i18n="tabServices">Servicios</span>
+                        </button>
+                        <button class="sb-item" data-tab="wifi" onclick="switchTab('wifi')" title="Wi-Fi">
+                            <i data-lucide="wifi"></i>
+                            <span class="sb-text">Wi-Fi</span>
+                        </button>
+                    </div>
+                </div>
+            </nav>
+
+            <div class="sb-footer">
+                <div class="sb-host-card">
+                    <div class="sb-host-line" id="sbLanIp" onclick="copyText(this.dataset.copy)" title="Copiar IP LAN">
+                        <span>LAN</span><span id="sbLanIpVal">—</span>
+                    </div>
+                    <div class="sb-host-line" id="sbTsIp" style="display:none;color:var(--purple);" onclick="copyText(this.dataset.copy)" title="Copiar IP Tailscale">
+                        <span>Tailscale</span><span id="sbTsIpVal">—</span>
+                    </div>
+                </div>
+                <button class="sb-item" onclick="toggleSidebarCollapse()" id="sbExpandBtn" style="display:none;justify-content:center;" title="Expandir barra">
+                    <i data-lucide="panel-left-open"></i>
+                </button>
+            </div>
+        </aside>
+
+        <!-- MAIN AREA -->
+        <div class="main-wrap">
+            <!-- STICKY TOPBAR -->
+            <header class="topbar">
+                <div class="topbar-left">
+                    <button class="icon-btn square mobile-menu-btn" onclick="openMobileSidebar()" title="Menú">
+                        <i data-lucide="menu"></i>
+                    </button>
+                    <div class="page-heading">
+                        <h1 id="pageTitle">Resumen</h1>
                         <span class="status-pill" id="serverStatus">
                             <span class="pulse-dot"></span>
                             <span id="serverStatusText">Conectando...</span>
                         </span>
                     </div>
-                    <div class="host-meta">
-                        <span class="meta-pill" id="serverIp" onclick="copyText(this.dataset.copy)" title="Copiar IP local">
-                            <i data-lucide="network"></i>
-                            <span id="serverIpText">Cargando...</span>
+                </div>
+
+                <div class="topbar-right">
+                    <button class="cmd-trigger" onclick="openCommandPalette()" title="Paleta de comandos (Ctrl+K)">
+                        <span style="display:inline-flex;align-items:center;gap:0.45rem;">
+                            <i data-lucide="search"></i>
+                            <span class="cmd-label" data-i18n="quickSearch">Buscar acción o contenedor...</span>
                         </span>
-                        <span class="meta-pill ts" id="tailscaleIp" style="display:none;" onclick="copyText(this.dataset.copy)" title="Copiar IP Tailscale">
-                            <i data-lucide="shield-check"></i>
-                            <span id="tailscaleIpText"></span>
-                        </span>
-                    </div>
-                </div>
-            </div>
-
-            <div class="topbar-controls">
-                <div class="refresh-group" title="Auto-actualización">
-                    <button class="icon-btn ghost" id="autoRefreshToggle" onclick="toggleAutoRefresh()" title="Pausar/Reanudar">
-                        <i data-lucide="pause"></i>
+                        <span class="kbd">Ctrl K</span>
                     </button>
-                    <select id="refreshIntervalSelect" onchange="setRefreshInterval(this.value)">
-                        <option value="5000" selected>5s</option>
-                        <option value="10000">10s</option>
-                        <option value="30000">30s</option>
-                        <option value="0">Off</option>
-                    </select>
-                    <button class="icon-btn ghost" id="manualRefreshBtn" onclick="manualRefresh()" title="Actualizar ahora">
-                        <i data-lucide="refresh-cw"></i>
+
+                    <div class="refresh-group" title="Auto-actualización">
+                        <button class="icon-btn ghost" id="autoRefreshToggle" onclick="toggleAutoRefresh()" title="Pausar/Reanudar">
+                            <i data-lucide="pause"></i>
+                        </button>
+                        <select id="refreshIntervalSelect" onchange="setRefreshInterval(this.value)">
+                            <option value="5000" selected>5s</option>
+                            <option value="10000">10s</option>
+                            <option value="30000">30s</option>
+                            <option value="0">Off</option>
+                        </select>
+                        <button class="icon-btn ghost" id="manualRefreshBtn" onclick="manualRefresh()" title="Actualizar ahora">
+                            <i data-lucide="refresh-cw"></i>
+                        </button>
+                    </div>
+
+                    <button class="icon-btn" id="langBtn" onclick="toggleLang()" title="Idioma">
+                        <i data-lucide="globe"></i>
+                        <span id="langLabel">ES</span>
                     </button>
-                </div>
-
-                <button class="icon-btn" id="langBtn" onclick="toggleLang()" title="Cambiar idioma">
-                    <i data-lucide="globe"></i>
-                    <span id="langLabel">ES</span>
-                </button>
-                <button class="icon-btn square" id="themeBtn" onclick="toggleTheme()" title="Cambiar tema">
-                    <i data-lucide="sun" id="themeIcon"></i>
-                </button>
-                <button class="icon-btn danger" id="logoutBtn" onclick="doLogout()" style="display:none;">
-                    <i data-lucide="log-out"></i>
-                    <span data-i18n="logout">Salir</span>
-                </button>
-            </div>
-        </header>
-
-        <!-- Navigation Tabs -->
-        <nav class="nav-tabs" id="tabs">
-            <button class="nav-tab active" data-tab="resumen" onclick="switchTab('resumen')">
-                <i data-lucide="layout-dashboard"></i>
-                <span data-i18n="tabOverview">Resumen</span>
-                <span class="tab-count" id="tabContainerCount">0</span>
-            </button>
-            <button class="nav-tab" data-tab="monitor" onclick="switchTab('monitor')">
-                <i data-lucide="sliders-horizontal"></i>
-                <span data-i18n="tabControl">Control</span>
-            </button>
-            <button class="nav-tab" data-tab="wifi" onclick="switchTab('wifi')">
-                <i data-lucide="wifi"></i>
-                <span>Wi-Fi</span>
-            </button>
-            <button class="nav-tab" data-tab="procesos" onclick="switchTab('procesos')">
-                <i data-lucide="cpu"></i>
-                <span data-i18n="tabProcesses">Procesos</span>
-            </button>
-            <button class="nav-tab" data-tab="puertos" onclick="switchTab('puertos')">
-                <i data-lucide="plug"></i>
-                <span data-i18n="tabPorts">Puertos</span>
-            </button>
-            <button class="nav-tab" data-tab="servicios" onclick="switchTab('servicios')">
-                <i data-lucide="cog"></i>
-                <span data-i18n="tabServices">Servicios</span>
-            </button>
-        </nav>
-
-        <!-- TAB 1: OVERVIEW -->
-        <section id="tab-resumen" class="tab-panel active">
-            <!-- KPI Row -->
-            <div class="kpi-grid">
-                <div class="kpi-card">
-                    <div class="kpi-left">
-                        <span class="kpi-label"><i data-lucide="cpu"></i> <span data-i18n="cpu">CPU</span></span>
-                        <div class="kpi-value" id="cpuText">0.0%</div>
-                        <div class="kpi-sub" id="cpuDetail">Load: —</div>
-                    </div>
-                    <svg class="kpi-ring" viewBox="0 0 72 72">
-                        <circle class="ring-bg" cx="36" cy="36" r="28"/>
-                        <circle class="ring-fg" id="cpuCircle" cx="36" cy="36" r="28" stroke="#38bdf8" stroke-dasharray="175.93" stroke-dashoffset="175.93"/>
-                    </svg>
-                </div>
-
-                <div class="kpi-card">
-                    <div class="kpi-left">
-                        <span class="kpi-label"><i data-lucide="memory-stick"></i> <span data-i18n="ram">RAM</span></span>
-                        <div class="kpi-value" id="memText">0.0%</div>
-                        <div class="kpi-sub" id="memDetail">0G / 0G</div>
-                    </div>
-                    <svg class="kpi-ring" viewBox="0 0 72 72">
-                        <circle class="ring-bg" cx="36" cy="36" r="28"/>
-                        <circle class="ring-fg" id="memCircle" cx="36" cy="36" r="28" stroke="#22c55e" stroke-dasharray="175.93" stroke-dashoffset="175.93"/>
-                    </svg>
-                </div>
-
-                <div class="kpi-card">
-                    <div class="kpi-left">
-                        <span class="kpi-label"><i data-lucide="hard-drive"></i> <span data-i18n="disk">DISCO</span></span>
-                        <div class="kpi-value" id="diskText">0.0%</div>
-                        <div class="kpi-sub" id="diskDetail">0G / 0G</div>
-                    </div>
-                    <svg class="kpi-ring" viewBox="0 0 72 72">
-                        <circle class="ring-bg" cx="36" cy="36" r="28"/>
-                        <circle class="ring-fg" id="diskCircle" cx="36" cy="36" r="28" stroke="#a78bfa" stroke-dasharray="175.93" stroke-dashoffset="175.93"/>
-                    </svg>
-                </div>
-
-                <div class="kpi-card">
-                    <div class="kpi-left">
-                        <span class="kpi-label"><i data-lucide="clock"></i> <span>UPTIME</span></span>
-                        <div class="kpi-value" id="uptimeText">—</div>
-                        <div class="kpi-sub" id="uptimeDetail">Cargando...</div>
-                    </div>
-                    <svg class="kpi-ring" viewBox="0 0 72 72">
-                        <circle class="ring-bg" cx="36" cy="36" r="28"/>
-                        <circle class="ring-fg" id="uptimeCircle" cx="36" cy="36" r="28" stroke="#818cf8" stroke-dasharray="175.93" stroke-dashoffset="0"/>
-                    </svg>
-                </div>
-            </div>
-
-            <!-- Live Chart + Hardware Specs -->
-            <div class="overview-grid">
-                <div class="panel-card">
-                    <div class="panel-card-header">
-                        <div class="panel-card-title">
-                            <i data-lucide="activity"></i>
-                            <span data-i18n="liveTelemetry">Telemetría en tiempo real</span>
-                        </div>
-                        <div class="chart-legend">
-                            <span class="legend-item"><span class="legend-swatch" style="background:#38bdf8;"></span>CPU %</span>
-                            <span class="legend-item"><span class="legend-swatch" style="background:#22c55e;"></span>RAM %</span>
-                        </div>
-                    </div>
-                    <div class="chart-box">
-                        <canvas id="telemetryChart"></canvas>
-                    </div>
-                </div>
-
-                <div class="panel-card">
-                    <div class="panel-card-header">
-                        <div class="panel-card-title">
-                            <i data-lucide="info"></i>
-                            <span data-i18n="systemInfo">Información del host</span>
-                        </div>
-                        <span class="badge badge-blue" id="swapBadge">Swap: 0%</span>
-                    </div>
-                    <div class="spec-list" id="systemDetails">
-                        <div class="spec-row"><span class="spec-key">Cargando...</span></div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Docker Containers Section -->
-            <div class="toolbar">
-                <div class="toolbar-left">
-                    <h2 class="section-title">
-                        <i data-lucide="boxes"></i>
-                        <span data-i18n="containers">Contenedores Docker</span>
-                    </h2>
-                    <div class="filter-pills" id="containerFilters">
-                        <button class="filter-pill active" data-filter="all" onclick="setContainerFilter('all')" data-i18n="filterAll">Todos</button>
-                        <button class="filter-pill" data-filter="running" onclick="setContainerFilter('running')" data-i18n="filterRunning">Activos</button>
-                        <button class="filter-pill" data-filter="stopped" onclick="setContainerFilter('stopped')" data-i18n="filterStopped">Detenidos</button>
-                        <button class="filter-pill" data-filter="unhealthy" onclick="setContainerFilter('unhealthy')" data-i18n="filterAlerts">Alertas</button>
-                    </div>
-                </div>
-
-                <div class="toolbar-right">
-                    <div class="search-wrap">
-                        <i data-lucide="search"></i>
-                        <input type="text" class="input-field" id="searchInput" placeholder="Buscar contenedor, imagen o puerto..." oninput="filterContainers()">
-                    </div>
-                    <button class="btn" onclick="toggleAllGroups()" id="toggleGroupsBtn" title="Contraer o expandir todos los grupos">
-                        <i data-lucide="chevrons-up-down"></i>
+                    <button class="icon-btn square" id="themeBtn" onclick="toggleTheme()" title="Tema oscuro/claro">
+                        <i data-lucide="sun" id="themeIcon"></i>
                     </button>
-                    <button class="btn" onclick="showNetworks()">
-                        <i data-lucide="share-2"></i>
-                        <span data-i18n="networks">Redes</span>
-                    </button>
-                    <button class="btn" onclick="showImages()">
-                        <i data-lucide="layers"></i>
-                        <span data-i18n="images">Imágenes y Disco</span>
-                    </button>
-                    <button class="btn btn-warning" onclick="pruneContainers()">
-                        <i data-lucide="trash-2"></i>
-                        <span data-i18n="prune">Limpiar</span>
+                    <button class="icon-btn danger" id="logoutBtn" onclick="doLogout()" style="display:none;">
+                        <i data-lucide="log-out"></i>
+                        <span data-i18n="logout">Salir</span>
                     </button>
                 </div>
-            </div>
+            </header>
 
-            <div class="table-card">
-                <div class="table-scroll">
-                    <table>
-                        <thead>
-                            <tr>
-                                <th style="width:42px;"></th>
-                                <th data-i18n="name">Contenedor / Imagen</th>
-                                <th data-i18n="statusCol">Estado</th>
-                                <th data-i18n="ports">Puertos</th>
-                                <th>CPU</th>
-                                <th>RAM</th>
-                                <th data-i18n="actions">Acciones</th>
-                            </tr>
-                        </thead>
-                        <tbody id="containers">
-                            <tr><td colspan="7" class="empty-cell" data-i18n="loading">Cargando...</td></tr>
-                        </tbody>
-                    </table>
-                </div>
-            </div>
-        </section>
+            <main class="content-area">
+                <!-- ==================== TAB: RESUMEN ==================== -->
+                <section id="tab-resumen" class="tab-panel active">
+                    <div class="alerts-strip" id="smartAlerts"></div>
 
-        <!-- TAB 2: CONTROL / SYSTEM -->
-        <section id="tab-monitor" class="tab-panel">
-            <div class="cards-grid">
-                <!-- Monitor DPMS -->
-                <div class="control-card">
-                    <div class="control-card-head">
-                        <div class="control-card-title-wrap">
-                            <div class="control-icon-box"><i data-lucide="monitor"></i></div>
-                            <div>
-                                <div class="control-card-title">Pantalla / Monitor</div>
-                                <div class="control-card-sub">Control DPMS y backlight</div>
+                    <!-- KPI Row -->
+                    <div class="kpi-grid">
+                        <div class="kpi-card">
+                            <div class="kpi-left">
+                                <span class="kpi-label"><i data-lucide="cpu"></i> <span data-i18n="cpu">CPU</span></span>
+                                <div class="kpi-value" id="cpuText">0.0%</div>
+                                <div class="kpi-sub" id="cpuDetail">Load: —</div>
+                            </div>
+                            <svg class="kpi-ring" viewBox="0 0 72 72">
+                                <circle class="ring-bg" cx="36" cy="36" r="28"/>
+                                <circle class="ring-fg" id="cpuCircle" cx="36" cy="36" r="28" stroke="#38bdf8" stroke-dasharray="175.93" stroke-dashoffset="175.93"/>
+                            </svg>
+                        </div>
+
+                        <div class="kpi-card">
+                            <div class="kpi-left">
+                                <span class="kpi-label"><i data-lucide="memory-stick"></i> <span data-i18n="ram">RAM</span></span>
+                                <div class="kpi-value" id="memText">0.0%</div>
+                                <div class="kpi-sub" id="memDetail">0 GiB / 0 GiB</div>
+                            </div>
+                            <svg class="kpi-ring" viewBox="0 0 72 72">
+                                <circle class="ring-bg" cx="36" cy="36" r="28"/>
+                                <circle class="ring-fg" id="memCircle" cx="36" cy="36" r="28" stroke="#22c55e" stroke-dasharray="175.93" stroke-dashoffset="175.93"/>
+                            </svg>
+                        </div>
+
+                        <div class="kpi-card">
+                            <div class="kpi-left">
+                                <span class="kpi-label"><i data-lucide="hard-drive"></i> <span data-i18n="disk">DISCO /</span></span>
+                                <div class="kpi-value" id="diskText">0.0%</div>
+                                <div class="kpi-sub" id="diskDetail">0 GiB / 0 GiB</div>
+                            </div>
+                            <svg class="kpi-ring" viewBox="0 0 72 72">
+                                <circle class="ring-bg" cx="36" cy="36" r="28"/>
+                                <circle class="ring-fg" id="diskCircle" cx="36" cy="36" r="28" stroke="#a78bfa" stroke-dasharray="175.93" stroke-dashoffset="175.93"/>
+                            </svg>
+                        </div>
+
+                        <div class="kpi-card">
+                            <div class="kpi-left">
+                                <span class="kpi-label"><i data-lucide="activity"></i> <span>UPTIME</span></span>
+                                <div class="kpi-value" id="uptimeText">—</div>
+                                <div class="kpi-sub" id="uptimeDetail">Cargando...</div>
+                            </div>
+                            <svg class="kpi-ring" viewBox="0 0 72 72">
+                                <circle class="ring-bg" cx="36" cy="36" r="28"/>
+                                <circle class="ring-fg" id="uptimeCircle" cx="36" cy="36" r="28" stroke="#818cf8" stroke-dasharray="175.93" stroke-dashoffset="0"/>
+                            </svg>
+                        </div>
+                    </div>
+
+                    <!-- Dual Live Charts: CPU/RAM + Network -->
+                    <div class="grid-2">
+                        <div class="panel-card">
+                            <div class="panel-card-header">
+                                <div class="panel-card-title"><i data-lucide="activity"></i> <span data-i18n="liveTelemetry">CPU y Memoria en vivo</span></div>
+                                <div class="chart-legend">
+                                    <span class="legend-item"><span class="legend-swatch" style="background:#38bdf8;"></span>CPU %</span>
+                                    <span class="legend-item"><span class="legend-swatch" style="background:#22c55e;"></span>RAM %</span>
+                                </div>
+                            </div>
+                            <div class="chart-box"><canvas id="telemetryChart"></canvas></div>
+                        </div>
+
+                        <div class="panel-card">
+                            <div class="panel-card-header">
+                                <div class="panel-card-title"><i data-lucide="arrow-up-down"></i> <span data-i18n="liveNetwork">Tráfico de Red (KB/s)</span></div>
+                                <div class="chart-legend">
+                                    <span class="legend-item"><span class="legend-swatch" style="background:#a78bfa;"></span>RX <strong id="netRxNow">0</strong></span>
+                                    <span class="legend-item"><span class="legend-swatch" style="background:#eab308;"></span>TX <strong id="netTxNow">0</strong></span>
+                                </div>
+                            </div>
+                            <div class="chart-box"><canvas id="networkChart"></canvas></div>
+                        </div>
+                    </div>
+
+                    <!-- Services Quick-Launch + Host Details -->
+                    <div class="grid-asymmetric">
+                        <div class="panel-card">
+                            <div class="panel-card-header">
+                                <div class="panel-card-title"><i data-lucide="rocket"></i> <span data-i18n="serviceLauncher">Servicios y Accesos Rápidos</span></div>
+                                <button class="btn btn-sm" onclick="loadAppsHealth()"><i data-lucide="refresh-cw"></i> Sondear</button>
+                            </div>
+                            <div class="apps-grid" id="appsGrid">
+                                <div class="empty-cell">Sondeando servicios...</div>
                             </div>
                         </div>
-                        <button class="icon-btn ghost" onclick="cardInfo('monitor')" title="Información"><i data-lucide="help-circle"></i></button>
-                    </div>
-                    <div class="control-actions row">
-                        <button class="btn btn-primary" onclick="monitorOn()"><i data-lucide="sun"></i> Encender</button>
-                        <button class="btn btn-warning" onclick="monitorOff()"><i data-lucide="moon"></i> Apagar</button>
-                    </div>
-                    <div class="control-footer" id="monitorStatus">
-                        <span>Consultando estado...</span>
-                    </div>
-                </div>
 
-                <!-- Physical Keyboard -->
-                <div class="control-card">
-                    <div class="control-card-head">
-                        <div class="control-card-title-wrap">
-                            <div class="control-icon-box purple"><i data-lucide="keyboard"></i></div>
-                            <div>
-                                <div class="control-card-title">Teclado físico</div>
-                                <div class="control-card-sub">Bloqueo del teclado de la laptop</div>
+                        <div class="panel-card">
+                            <div class="panel-card-header">
+                                <div class="panel-card-title"><i data-lucide="info"></i> <span data-i18n="systemInfo">Especificaciones del Host</span></div>
+                                <span class="badge badge-blue" id="swapBadge">Swap: 0%</span>
                             </div>
-                        </div>
-                        <button class="icon-btn ghost" onclick="cardInfo('keyboard')" title="Información"><i data-lucide="help-circle"></i></button>
-                    </div>
-                    <div class="control-actions row">
-                        <button class="btn btn-warning" onclick="keyboardOff()"><i data-lucide="lock"></i> Bloquear</button>
-                        <button class="btn btn-success" onclick="keyboardOn()"><i data-lucide="unlock"></i> Activar</button>
-                    </div>
-                    <div class="control-footer" id="keyboardStatus">
-                        <span>Estado: —</span>
-                    </div>
-                </div>
-
-                <!-- Scheduled Power -->
-                <div class="control-card">
-                    <div class="control-card-head">
-                        <div class="control-card-title-wrap">
-                            <div class="control-icon-box yellow"><i data-lucide="timer"></i></div>
-                            <div>
-                                <div class="control-card-title">Energía programada</div>
-                                <div class="control-card-sub">Reinicio o apagado con temporizador</div>
-                            </div>
-                        </div>
-                        <button class="icon-btn ghost" onclick="cardInfo('schedule')" title="Información"><i data-lucide="help-circle"></i></button>
-                    </div>
-                    <div class="preset-row">
-                        <button class="preset-chip" onclick="setPowerPreset(5)">5m</button>
-                        <button class="preset-chip" onclick="setPowerPreset(15)">15m</button>
-                        <button class="preset-chip active" onclick="setPowerPreset(30)">30m</button>
-                        <button class="preset-chip" onclick="setPowerPreset(60)">60m</button>
-                    </div>
-                    <div style="display:flex;align-items:center;gap:0.5rem;">
-                        <input type="number" id="powerMinutes" class="input-field" min="1" value="30" style="width:90px;text-align:center;">
-                        <span class="text-muted" style="font-size:0.8rem;">minutos</span>
-                    </div>
-                    <div class="control-actions row">
-                        <button class="btn btn-warning" onclick="schedulePower('reboot')"><i data-lucide="rotate-cw"></i> Reiniciar</button>
-                        <button class="btn btn-danger" onclick="schedulePower('shutdown')"><i data-lucide="power"></i> Apagar</button>
-                    </div>
-                    <div class="control-footer" id="powerScheduleStatus">
-                        <span>Consultando programación...</span>
-                    </div>
-                </div>
-
-                <!-- Immediate Power -->
-                <div class="control-card">
-                    <div class="control-card-head">
-                        <div class="control-card-title-wrap">
-                            <div class="control-icon-box red"><i data-lucide="power"></i></div>
-                            <div>
-                                <div class="control-card-title">Acciones inmediatas</div>
-                                <div class="control-card-sub">Control directo de energía del host</div>
-                            </div>
-                        </div>
-                        <button class="icon-btn ghost" onclick="cardInfo('inmediate')" title="Información"><i data-lucide="help-circle"></i></button>
-                    </div>
-                    <div class="control-actions">
-                        <button class="btn btn-warning" onclick="powerAction('reboot')"><i data-lucide="rotate-cw"></i> Reiniciar servidor ahora</button>
-                        <button class="btn btn-danger" onclick="powerAction('shutdown')"><i data-lucide="power-off"></i> Apagar servidor ahora</button>
-                    </div>
-                    <div class="control-footer">
-                        <span>Requiere confirmación</span>
-                        <button class="btn btn-sm" onclick="loadPowerStatus()"><i data-lucide="refresh-cw"></i> Estado</button>
-                    </div>
-                </div>
-
-                <!-- APT Updates -->
-                <div class="control-card" style="grid-column: span 2;">
-                    <div class="control-card-head">
-                        <div class="control-card-title-wrap">
-                            <div class="control-icon-box green"><i data-lucide="package-check"></i></div>
-                            <div>
-                                <div class="control-card-title">Actualizaciones del sistema (APT)</div>
-                                <div class="control-card-sub">Actualización segura sin reiniciar Docker, Tailscale ni kernel</div>
-                            </div>
-                        </div>
-                        <button class="icon-btn ghost" onclick="cardInfo('apt')" title="Información"><i data-lucide="help-circle"></i></button>
-                    </div>
-                    <div class="control-actions row">
-                        <button class="btn btn-primary" onclick="aptUpdate()"><i data-lucide="refresh-cw"></i> Actualizar índice (apt update)</button>
-                        <button class="btn btn-warning" onclick="aptUpgrade()"><i data-lucide="arrow-up-circle"></i> Instalar actualizaciones seguras</button>
-                    </div>
-                    <div id="aptStatus" style="font-size:0.82rem;color:var(--text-secondary);">Consultando actualizaciones...</div>
-                    <pre class="console-pre compact" id="aptLog">—</pre>
-                </div>
-            </div>
-
-            <div class="panel-card">
-                <div class="panel-card-header">
-                    <div class="panel-card-title"><i data-lucide="terminal"></i> Salida de comandos</div>
-                    <button class="btn btn-sm" onclick="copyText(document.getElementById('powerLog').textContent)"><i data-lucide="copy"></i> Copiar</button>
-                </div>
-                <pre class="console-pre compact" id="powerLog">Los resultados de los comandos de control aparecerán aquí...</pre>
-            </div>
-        </section>
-
-        <!-- TAB 3: WI-FI -->
-        <section id="tab-wifi" class="tab-panel">
-            <div class="cards-grid">
-                <div class="control-card">
-                    <div class="control-card-head">
-                        <div class="control-card-title-wrap">
-                            <div class="control-icon-box"><i data-lucide="wifi"></i></div>
-                            <div>
-                                <div class="control-card-title">Adaptador Wi-Fi</div>
-                                <div class="control-card-sub" id="wifiStatusDetail">Detectando...</div>
-                            </div>
-                        </div>
-                        <label class="switch">
-                            <input type="checkbox" id="wifiEnabled" onchange="toggleWifi(this.checked)">
-                            <span class="slider"></span>
-                        </label>
-                    </div>
-                    <div class="control-footer" id="wifiConnected">
-                        <span>No conectado</span>
-                    </div>
-                </div>
-
-                <div class="control-card">
-                    <div class="control-card-head">
-                        <div class="control-card-title-wrap">
-                            <div class="control-icon-box purple"><i data-lucide="radar"></i></div>
-                            <div>
-                                <div class="control-card-title">Escaneo y conexión</div>
-                                <div class="control-card-sub">Buscar puntos de acceso cercanos</div>
+                            <div class="spec-list" id="systemDetails">
+                                <div class="spec-row"><span class="spec-key">Cargando...</span></div>
                             </div>
                         </div>
                     </div>
-                    <div class="control-actions row">
-                        <button class="btn btn-primary" onclick="scanWifi()"><i data-lucide="search"></i> Escanear redes</button>
-                        <button class="btn btn-warning" onclick="disconnectWifi()"><i data-lucide="wifi-off"></i> Desconectar</button>
-                    </div>
-                </div>
-            </div>
 
-            <div class="toolbar">
-                <h2 class="section-title"><i data-lucide="radio"></i> Redes disponibles</h2>
-            </div>
-            <div class="table-card" style="margin-bottom:1.25rem;">
-                <div class="table-scroll">
-                    <table>
-                        <thead><tr><th>Señal</th><th>SSID</th><th>Seguridad</th><th>Banda / Canal</th><th>Acción</th></tr></thead>
-                        <tbody id="wifiNetworks"><tr><td colspan="5" class="empty-cell">Pulsa "Escanear redes" para detectar puntos de acceso</td></tr></tbody>
-                    </table>
-                </div>
-            </div>
+                    <!-- Quick Docker Summary Card -->
+                    <div class="panel-card">
+                        <div class="panel-card-header">
+                            <div class="panel-card-title"><i data-lucide="boxes"></i> Resumen rápido de Docker</div>
+                            <div style="display:flex;gap:0.45rem;flex-wrap:wrap;">
+                                <button class="btn btn-sm" onclick="switchTab('contenedores')"><i data-lucide="arrow-right"></i> Gestionar todos</button>
+                                <button class="btn btn-sm" onclick="switchTab('backups')"><i data-lucide="database-backup"></i> Backups</button>
+                                <button class="btn btn-sm" onclick="switchTab('seguridad')"><i data-lucide="shield-check"></i> Seguridad</button>
+                            </div>
+                        </div>
+                        <div class="disk-grid" id="overviewContainerSummary"></div>
+                    </div>
+                </section>
 
-            <div class="toolbar">
-                <h2 class="section-title"><i data-lucide="bookmark"></i> Redes guardadas</h2>
-                <button class="btn btn-sm" onclick="loadWifiConnections()"><i data-lucide="refresh-cw"></i> Recargar</button>
-            </div>
-            <div class="table-card">
-                <div class="table-scroll">
-                    <table>
-                        <thead><tr><th>SSID</th><th>ID</th><th>Flags</th><th>Estado</th><th>Acción</th></tr></thead>
-                        <tbody id="wifiSaved"><tr><td colspan="5" class="empty-cell">Cargando...</td></tr></tbody>
-                    </table>
-                </div>
-            </div>
-        </section>
+                <!-- ==================== TAB: CONTENEDORES ==================== -->
+                <section id="tab-contenedores" class="tab-panel">
+                    <div class="toolbar">
+                        <div class="toolbar-left">
+                            <div class="filter-pills" id="containerFilters">
+                                <button class="filter-pill active" data-filter="all" onclick="setContainerFilter('all')" data-i18n="filterAll">Todos</button>
+                                <button class="filter-pill" data-filter="running" onclick="setContainerFilter('running')" data-i18n="filterRunning">Activos</button>
+                                <button class="filter-pill" data-filter="stopped" onclick="setContainerFilter('stopped')" data-i18n="filterStopped">Detenidos</button>
+                                <button class="filter-pill" data-filter="unhealthy" onclick="setContainerFilter('unhealthy')" data-i18n="filterAlerts">Alertas</button>
+                            </div>
+                        </div>
+                        <div class="toolbar-right">
+                            <div class="search-wrap">
+                                <i data-lucide="search"></i>
+                                <input type="text" class="input-field" id="searchInput" placeholder="Buscar contenedor, imagen o puerto..." oninput="filterContainers()">
+                            </div>
+                            <button class="btn" onclick="toggleAllGroups()" title="Contraer o expandir todos">
+                                <i data-lucide="chevrons-up-down"></i>
+                            </button>
+                            <button class="btn" onclick="showNetworks()"><i data-lucide="share-2"></i> Redes</button>
+                            <button class="btn" onclick="showImages()"><i data-lucide="layers"></i> Imágenes</button>
+                            <button class="btn btn-warning" onclick="pruneContainers()"><i data-lucide="trash-2"></i> Limpiar</button>
+                        </div>
+                    </div>
 
-        <!-- TAB 4: PROCESSES -->
-        <section id="tab-procesos" class="tab-panel">
-            <div class="toolbar">
-                <div class="toolbar-left">
-                    <h2 class="section-title"><i data-lucide="cpu"></i> <span data-i18n="tabProcesses">Procesos del sistema</span></h2>
-                    <div class="filter-pills">
-                        <button class="filter-pill active" id="sortCpuBtn" onclick="setProcessSort('cpu')">Ordenar por CPU</button>
-                        <button class="filter-pill" id="sortMemBtn" onclick="setProcessSort('mem')">Ordenar por RAM</button>
+                    <div class="table-card">
+                        <div class="table-scroll">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th style="width:40px;"></th>
+                                        <th data-i18n="name">Contenedor / Imagen</th>
+                                        <th data-i18n="statusCol">Estado</th>
+                                        <th data-i18n="ports">Puertos</th>
+                                        <th>CPU</th>
+                                        <th>RAM</th>
+                                        <th data-i18n="actions">Acciones</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="containers">
+                                    <tr><td colspan="7" class="empty-cell">Cargando...</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
                     </div>
-                </div>
-                <div class="toolbar-right">
-                    <div class="search-wrap">
-                        <i data-lucide="search"></i>
-                        <input type="text" class="input-field" id="processSearch" placeholder="Filtrar PID, usuario o comando..." oninput="renderProcesses()">
-                    </div>
-                    <button class="btn btn-primary" onclick="loadProcesses()"><i data-lucide="refresh-cw"></i> Recargar</button>
-                </div>
-            </div>
-            <div class="table-card">
-                <div class="table-scroll table-scroll-y">
-                    <table>
-                        <thead>
-                            <tr><th>PID</th><th>Usuario</th><th>CPU %</th><th>RAM %</th><th>Comando</th><th>Acción</th></tr>
-                        </thead>
-                        <tbody id="procesosBody"><tr><td colspan="6" class="empty-cell">Cargando...</td></tr></tbody>
-                    </table>
-                </div>
-            </div>
-        </section>
+                </section>
 
-        <!-- TAB 5: PORTS -->
-        <section id="tab-puertos" class="tab-panel">
-            <div class="toolbar">
-                <h2 class="section-title"><i data-lucide="plug"></i> <span data-i18n="openPorts">Puertos abiertos (TCP / UDP)</span></h2>
-                <div class="toolbar-right">
-                    <div class="search-wrap">
-                        <i data-lucide="search"></i>
-                        <input type="text" class="input-field" id="portSearch" placeholder="Filtrar puerto o proceso..." oninput="renderPorts()">
+                <!-- ==================== TAB: RED Y TAILSCALE ==================== -->
+                <section id="tab-red" class="tab-panel">
+                    <div class="panel-card" style="margin-bottom:1.15rem;">
+                        <div class="panel-card-header">
+                            <div class="panel-card-title"><i data-lucide="shield"></i> Red VPN Tailscale (Peers)</div>
+                            <span class="badge badge-purple" id="tsStateBadge">Consultando...</span>
+                        </div>
+                        <div class="peers-grid" id="tailscalePeers">
+                            <div class="empty-cell">Cargando dispositivos Tailscale...</div>
+                        </div>
                     </div>
-                    <button class="btn btn-primary" onclick="loadPorts()"><i data-lucide="refresh-cw"></i> Recargar</button>
-                </div>
-            </div>
-            <div class="table-card">
-                <div class="table-scroll table-scroll-y">
-                    <table>
-                        <thead><tr><th>Protocolo</th><th>Estado</th><th>Dirección Local</th><th>Peer</th><th>Proceso</th></tr></thead>
-                        <tbody id="puertosBody"><tr><td colspan="5" class="empty-cell">Cargando...</td></tr></tbody>
-                    </table>
-                </div>
-            </div>
-        </section>
 
-        <!-- TAB 6: SYSTEMD SERVICES -->
-        <section id="tab-servicios" class="tab-panel">
-            <div class="toolbar">
-                <div class="toolbar-left">
-                    <h2 class="section-title"><i data-lucide="cog"></i> <span data-i18n="systemdServices">Servicios systemd</span></h2>
-                    <div class="filter-pills" id="serviceFilters">
-                        <button class="filter-pill active" data-filter="all" onclick="setServiceFilter('all')">Todos</button>
-                        <button class="filter-pill" data-filter="active" onclick="setServiceFilter('active')">Activos</button>
-                        <button class="filter-pill" data-filter="failed" onclick="setServiceFilter('failed')">Inactivos / Fallidos</button>
+                    <div class="panel-card" style="margin-bottom:1.15rem;">
+                        <div class="panel-card-header">
+                            <div class="panel-card-title"><i data-lucide="ethernet-port"></i> Interfaces de red del host</div>
+                            <button class="btn btn-sm" onclick="loadNetworkOverview()"><i data-lucide="refresh-cw"></i> Recargar</button>
+                        </div>
+                        <div class="table-scroll">
+                            <table>
+                                <thead><tr><th>Interfaz</th><th>Estado</th><th>Direcciones IP</th><th>Total RX</th><th>Total TX</th></tr></thead>
+                                <tbody id="interfacesBody"><tr><td colspan="5" class="empty-cell">Cargando...</td></tr></tbody>
+                            </table>
+                        </div>
                     </div>
-                </div>
-                <div class="toolbar-right">
-                    <div class="search-wrap">
-                        <i data-lucide="search"></i>
-                        <input type="text" class="input-field" id="serviceSearch" placeholder="Buscar servicio..." oninput="renderServices()">
+
+                    <div class="toolbar">
+                        <h2 class="section-title"><i data-lucide="plug"></i> Puertos abiertos (TCP / UDP)</h2>
+                        <div class="toolbar-right">
+                            <div class="search-wrap">
+                                <i data-lucide="search"></i>
+                                <input type="text" class="input-field" id="portSearch" placeholder="Filtrar puerto o proceso..." oninput="renderPorts()">
+                            </div>
+                            <button class="btn btn-primary" onclick="loadPorts()"><i data-lucide="refresh-cw"></i> Recargar</button>
+                        </div>
                     </div>
-                    <button class="btn btn-primary" onclick="loadServices()"><i data-lucide="refresh-cw"></i> Recargar</button>
-                </div>
+                    <div class="table-card">
+                        <div class="table-scroll table-scroll-y">
+                            <table>
+                                <thead><tr><th>Proto</th><th>Estado</th><th>Dirección Local</th><th>Peer</th><th>Proceso</th></tr></thead>
+                                <tbody id="puertosBody"><tr><td colspan="5" class="empty-cell">Cargando...</td></tr></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ==================== TAB: ALMACENAMIENTO ==================== -->
+                <section id="tab-almacenamiento" class="tab-panel">
+                    <div class="toolbar">
+                        <h2 class="section-title"><i data-lucide="hard-drive"></i> Discos, carpetas y almacenamiento Docker</h2>
+                        <div class="toolbar-right">
+                            <button class="btn btn-warning" onclick="pruneDockerImages()"><i data-lucide="trash-2"></i> Limpiar imágenes</button>
+                            <button class="btn btn-warning" onclick="pruneDockerBuilder()"><i data-lucide="eraser"></i> Limpiar cache</button>
+                            <button class="btn btn-primary" onclick="loadStorageView()"><i data-lucide="refresh-cw"></i> Recargar</button>
+                        </div>
+                    </div>
+
+                    <div class="disk-grid" id="storageDockerCards" style="margin-bottom:1.15rem;"></div>
+
+                    <div class="grid-2">
+                        <div class="panel-card">
+                            <div class="panel-card-header">
+                                <div class="panel-card-title"><i data-lucide="disc"></i> Particiones montadas</div>
+                            </div>
+                            <div id="storageMounts"><div class="empty-cell">Cargando...</div></div>
+                        </div>
+
+                        <div class="panel-card">
+                            <div class="panel-card-header">
+                                <div class="panel-card-title"><i data-lucide="folder-open"></i> Carpetas más grandes (infraestructura y backups)</div>
+                            </div>
+                            <div id="storageFolders"><div class="empty-cell">Cargando...</div></div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ==================== TAB: BACKUPS ==================== -->
+                <section id="tab-backups" class="tab-panel">
+                    <div class="toolbar">
+                        <h2 class="section-title"><i data-lucide="database-backup"></i> Centro de Backups (MariaDB + Vaultwarden)</h2>
+                        <div class="toolbar-right">
+                            <button class="btn" onclick="loadBackups()"><i data-lucide="refresh-cw"></i> Recargar</button>
+                            <button class="btn btn-primary" id="runBackupBtn" onclick="triggerBackupNow()">
+                                <i data-lucide="play"></i> Ejecutar backup ahora
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="grid-3" style="margin-bottom:1.15rem;">
+                        <div class="panel-card">
+                            <div class="kpi-label"><i data-lucide="archive"></i> Copias almacenadas</div>
+                            <div class="kpi-value" id="bkCount" style="margin-top:0.35rem;">—</div>
+                            <div class="kpi-sub">Retención automática de 7 días</div>
+                        </div>
+                        <div class="panel-card">
+                            <div class="kpi-label"><i data-lucide="hard-drive"></i> Espacio total</div>
+                            <div class="kpi-value" id="bkSize" style="margin-top:0.35rem;">—</div>
+                            <div class="kpi-sub">~/backups/infra (permisos 600)</div>
+                        </div>
+                        <div class="panel-card">
+                            <div class="kpi-label"><i data-lucide="clock"></i> Programación</div>
+                            <div class="kpi-value" style="font-size:1.1rem;margin-top:0.45rem;">03:30 Diario</div>
+                            <div class="kpi-sub" id="bkTimer">Timer systemd activo</div>
+                        </div>
+                    </div>
+
+                    <div class="table-card" style="margin-bottom:1.15rem;">
+                        <div class="table-scroll">
+                            <table>
+                                <thead><tr><th>Archivo</th><th>Servicio</th><th>Tamaño</th><th>Fecha</th></tr></thead>
+                                <tbody id="backupsBody"><tr><td colspan="4" class="empty-cell">Cargando...</td></tr></tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <div class="panel-card">
+                        <div class="panel-card-header">
+                            <div class="panel-card-title"><i data-lucide="terminal"></i> Registro de ejecuciones (backup.log)</div>
+                        </div>
+                        <pre class="console-pre compact" id="backupLog">—</pre>
+                    </div>
+                </section>
+
+                <!-- ==================== TAB: LOGS DEL HOST (JOURNALCTL) ==================== -->
+                <section id="tab-journal" class="tab-panel">
+                    <div class="toolbar">
+                        <div class="toolbar-left">
+                            <select id="journalUnit" class="input-field" onchange="loadJournal()">
+                                <option value="all">Todas las unidades</option>
+                                <option value="docker">docker.service</option>
+                                <option value="cloudflared">cloudflared.service</option>
+                                <option value="tailscaled">tailscaled.service</option>
+                                <option value="ssh">ssh.service</option>
+                                <option value="systemd-resolved">systemd-resolved</option>
+                            </select>
+                            <select id="journalPriority" class="input-field" onchange="loadJournal()">
+                                <option value="all">Todos los niveles</option>
+                                <option value="err">Solo Errores (err+)</option>
+                                <option value="warning">Advertencias (warn+)</option>
+                                <option value="info">Info+</option>
+                            </select>
+                            <select id="journalLines" class="input-field" onchange="loadJournal()">
+                                <option value="80">80 líneas</option>
+                                <option value="150" selected>150 líneas</option>
+                                <option value="300">300 líneas</option>
+                                <option value="500">500 líneas</option>
+                            </select>
+                        </div>
+                        <div class="toolbar-right">
+                            <div class="search-wrap">
+                                <i data-lucide="search"></i>
+                                <input type="text" class="input-field" id="journalSearch" placeholder="Filtrar texto..." oninput="renderJournal()">
+                            </div>
+                            <button class="btn" onclick="copyText(rawJournalLines.join('\n'))"><i data-lucide="copy"></i> Copiar</button>
+                            <button class="btn btn-primary" onclick="loadJournal()"><i data-lucide="refresh-cw"></i> Recargar</button>
+                        </div>
+                    </div>
+                    <div class="panel-card">
+                        <pre class="console-pre" id="journalContent" style="max-height:68vh;">Cargando journalctl...</pre>
+                    </div>
+                </section>
+
+                <!-- ==================== TAB: SEGURIDAD ==================== -->
+                <section id="tab-seguridad" class="tab-panel">
+                    <div class="toolbar">
+                        <h2 class="section-title"><i data-lucide="shield-check"></i> Seguridad, Firewall UFW y Auditoría SSH</h2>
+                        <button class="btn btn-primary" onclick="loadSecurity()"><i data-lucide="refresh-cw"></i> Recargar</button>
+                    </div>
+
+                    <div class="grid-3" style="margin-bottom:1.15rem;">
+                        <div class="panel-card">
+                            <div class="kpi-label"><i data-lucide="flame"></i> Firewall UFW</div>
+                            <div class="kpi-value" id="secUfwVal" style="margin-top:0.35rem;">—</div>
+                            <div class="kpi-sub" id="secUfwCount">0 reglas activas</div>
+                        </div>
+                        <div class="panel-card">
+                            <div class="kpi-label"><i data-lucide="users"></i> Sesiones activas</div>
+                            <div class="kpi-value" id="secSessionsVal" style="margin-top:0.35rem;">0</div>
+                            <div class="kpi-sub" id="secFailedUnits">0 unidades systemd fallidas</div>
+                        </div>
+                        <div class="panel-card">
+                            <div class="kpi-label"><i data-lucide="refresh-cw"></i> Reinicio del kernel</div>
+                            <div class="kpi-value" id="secRebootVal" style="margin-top:0.35rem;">No</div>
+                            <div class="kpi-sub">Estado de /var/run/reboot-required</div>
+                        </div>
+                    </div>
+
+                    <div class="grid-2">
+                        <div class="panel-card">
+                            <div class="panel-card-header">
+                                <div class="panel-card-title"><i data-lucide="list-checks"></i> Reglas activas de UFW</div>
+                            </div>
+                            <pre class="console-pre" id="secUfwRules" style="max-height:320px;">Cargando...</pre>
+                        </div>
+                        <div class="panel-card">
+                            <div class="panel-card-header">
+                                <div class="panel-card-title"><i data-lucide="key-round"></i> Eventos SSH (últimas 24 h)</div>
+                            </div>
+                            <pre class="console-pre" id="secSshEvents" style="max-height:320px;">Cargando...</pre>
+                        </div>
+                    </div>
+
+                    <div class="panel-card">
+                        <div class="panel-card-header">
+                            <div class="panel-card-title"><i data-lucide="history"></i> Últimos inicios de sesión (last)</div>
+                        </div>
+                        <pre class="console-pre compact" id="secRecentLogins">Cargando...</pre>
+                    </div>
+                </section>
+
+                <!-- ==================== TAB: CONTROL Y ENERGÍA ==================== -->
+                <section id="tab-monitor" class="tab-panel">
+                    <div class="cards-grid">
+                        <div class="control-card">
+                            <div class="control-card-head">
+                                <div class="control-card-title-wrap">
+                                    <div class="control-icon-box"><i data-lucide="monitor"></i></div>
+                                    <div>
+                                        <div class="control-card-title">Pantalla / Monitor</div>
+                                        <div class="control-card-sub">Control DPMS y backlight</div>
+                                    </div>
+                                </div>
+                                <button class="icon-btn ghost" onclick="cardInfo('monitor')"><i data-lucide="help-circle"></i></button>
+                            </div>
+                            <div class="control-actions row">
+                                <button class="btn btn-primary" onclick="monitorOn()"><i data-lucide="sun"></i> Encender</button>
+                                <button class="btn btn-warning" onclick="monitorOff()"><i data-lucide="moon"></i> Apagar</button>
+                            </div>
+                            <div class="control-footer" id="monitorStatus"><span>Consultando...</span></div>
+                        </div>
+
+                        <div class="control-card">
+                            <div class="control-card-head">
+                                <div class="control-card-title-wrap">
+                                    <div class="control-icon-box purple"><i data-lucide="keyboard"></i></div>
+                                    <div>
+                                        <div class="control-card-title">Teclado físico</div>
+                                        <div class="control-card-sub">Bloqueo del teclado de la laptop</div>
+                                    </div>
+                                </div>
+                                <button class="icon-btn ghost" onclick="cardInfo('keyboard')"><i data-lucide="help-circle"></i></button>
+                            </div>
+                            <div class="control-actions row">
+                                <button class="btn btn-warning" onclick="keyboardOff()"><i data-lucide="lock"></i> Bloquear</button>
+                                <button class="btn btn-success" onclick="keyboardOn()"><i data-lucide="unlock"></i> Activar</button>
+                            </div>
+                            <div class="control-footer" id="keyboardStatus"><span>Estado: —</span></div>
+                        </div>
+
+                        <div class="control-card">
+                            <div class="control-card-head">
+                                <div class="control-card-title-wrap">
+                                    <div class="control-icon-box yellow"><i data-lucide="timer"></i></div>
+                                    <div>
+                                        <div class="control-card-title">Energía programada</div>
+                                        <div class="control-card-sub">Reinicio o apagado con temporizador</div>
+                                    </div>
+                                </div>
+                                <button class="icon-btn ghost" onclick="cardInfo('schedule')"><i data-lucide="help-circle"></i></button>
+                            </div>
+                            <div class="preset-row">
+                                <button class="preset-chip" onclick="setPowerPreset(5)">5m</button>
+                                <button class="preset-chip" onclick="setPowerPreset(15)">15m</button>
+                                <button class="preset-chip active" onclick="setPowerPreset(30)">30m</button>
+                                <button class="preset-chip" onclick="setPowerPreset(60)">60m</button>
+                            </div>
+                            <div style="display:flex;align-items:center;gap:0.5rem;">
+                                <input type="number" id="powerMinutes" class="input-field" min="1" value="30" style="width:90px;text-align:center;">
+                                <span class="text-muted" style="font-size:0.8rem;">minutos</span>
+                            </div>
+                            <div class="control-actions row">
+                                <button class="btn btn-warning" onclick="schedulePower('reboot')"><i data-lucide="rotate-cw"></i> Reiniciar</button>
+                                <button class="btn btn-danger" onclick="schedulePower('shutdown')"><i data-lucide="power"></i> Apagar</button>
+                            </div>
+                            <div class="control-footer" id="powerScheduleStatus"><span>Sin programación activa</span></div>
+                        </div>
+
+                        <div class="control-card">
+                            <div class="control-card-head">
+                                <div class="control-card-title-wrap">
+                                    <div class="control-icon-box red"><i data-lucide="power"></i></div>
+                                    <div>
+                                        <div class="control-card-title">Acciones inmediatas</div>
+                                        <div class="control-card-sub">Control directo de energía</div>
+                                    </div>
+                                </div>
+                                <button class="icon-btn ghost" onclick="cardInfo('inmediate')"><i data-lucide="help-circle"></i></button>
+                            </div>
+                            <div class="control-actions">
+                                <button class="btn btn-warning" onclick="powerAction('reboot')"><i data-lucide="rotate-cw"></i> Reiniciar servidor ahora</button>
+                                <button class="btn btn-danger" onclick="powerAction('shutdown')"><i data-lucide="power-off"></i> Apagar servidor ahora</button>
+                            </div>
+                            <div class="control-footer">
+                                <span>Requiere confirmación</span>
+                                <button class="btn btn-sm" onclick="loadPowerStatus()"><i data-lucide="refresh-cw"></i> Estado</button>
+                            </div>
+                        </div>
+
+                        <div class="control-card" style="grid-column: span 2;">
+                            <div class="control-card-head">
+                                <div class="control-card-title-wrap">
+                                    <div class="control-icon-box green"><i data-lucide="package-check"></i></div>
+                                    <div>
+                                        <div class="control-card-title">Actualizaciones seguras (APT)</div>
+                                        <div class="control-card-sub">Actualiza paquetes del host sin reiniciar Docker, Tailscale ni kernel</div>
+                                    </div>
+                                </div>
+                                <button class="icon-btn ghost" onclick="cardInfo('apt')"><i data-lucide="help-circle"></i></button>
+                            </div>
+                            <div class="control-actions row">
+                                <button class="btn btn-primary" onclick="aptUpdate()"><i data-lucide="refresh-cw"></i> Actualizar índice</button>
+                                <button class="btn btn-warning" onclick="aptUpgrade()"><i data-lucide="arrow-up-circle"></i> Instalar actualizaciones</button>
+                            </div>
+                            <div id="aptStatus" style="font-size:0.82rem;color:var(--text-secondary);">Consultando...</div>
+                            <pre class="console-pre compact" id="aptLog">—</pre>
+                        </div>
+                    </div>
+
+                    <div class="panel-card">
+                        <div class="panel-card-header">
+                            <div class="panel-card-title"><i data-lucide="terminal"></i> Salida de comandos</div>
+                            <button class="btn btn-sm" onclick="copyText(document.getElementById('powerLog').textContent)"><i data-lucide="copy"></i> Copiar</button>
+                        </div>
+                        <pre class="console-pre compact" id="powerLog">Los resultados de los comandos de control aparecerán aquí...</pre>
+                    </div>
+                </section>
+
+                <!-- ==================== TAB: PROCESOS ==================== -->
+                <section id="tab-procesos" class="tab-panel">
+                    <div class="toolbar">
+                        <div class="toolbar-left">
+                            <div class="filter-pills">
+                                <button class="filter-pill active" id="sortCpuBtn" onclick="setProcessSort('cpu')">Ordenar por CPU</button>
+                                <button class="filter-pill" id="sortMemBtn" onclick="setProcessSort('mem')">Ordenar por RAM</button>
+                            </div>
+                        </div>
+                        <div class="toolbar-right">
+                            <div class="search-wrap">
+                                <i data-lucide="search"></i>
+                                <input type="text" class="input-field" id="processSearch" placeholder="Filtrar PID, usuario o comando..." oninput="renderProcesses()">
+                            </div>
+                            <button class="btn btn-primary" onclick="loadProcesses()"><i data-lucide="refresh-cw"></i> Recargar</button>
+                        </div>
+                    </div>
+                    <div class="table-card">
+                        <div class="table-scroll table-scroll-y">
+                            <table>
+                                <thead><tr><th>PID</th><th>Usuario</th><th>CPU %</th><th>RAM %</th><th>Comando</th><th>Acción</th></tr></thead>
+                                <tbody id="procesosBody"><tr><td colspan="6" class="empty-cell">Cargando...</td></tr></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ==================== TAB: SERVICIOS SYSTEMD ==================== -->
+                <section id="tab-servicios" class="tab-panel">
+                    <div class="toolbar">
+                        <div class="toolbar-left">
+                            <div class="filter-pills" id="serviceFilters">
+                                <button class="filter-pill active" data-filter="all" onclick="setServiceFilter('all')">Todos</button>
+                                <button class="filter-pill" data-filter="active" onclick="setServiceFilter('active')">Activos</button>
+                                <button class="filter-pill" data-filter="failed" onclick="setServiceFilter('failed')">Inactivos / Fallidos</button>
+                            </div>
+                        </div>
+                        <div class="toolbar-right">
+                            <div class="search-wrap">
+                                <i data-lucide="search"></i>
+                                <input type="text" class="input-field" id="serviceSearch" placeholder="Buscar servicio..." oninput="renderServices()">
+                            </div>
+                            <button class="btn btn-primary" onclick="loadServices()"><i data-lucide="refresh-cw"></i> Recargar</button>
+                        </div>
+                    </div>
+                    <div class="table-card">
+                        <div class="table-scroll table-scroll-y">
+                            <table>
+                                <thead><tr><th>Servicio</th><th>Estado</th><th>Sub</th><th>Descripción</th><th>Acción</th></tr></thead>
+                                <tbody id="serviciosBody"><tr><td colspan="5" class="empty-cell">Cargando...</td></tr></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ==================== TAB: WI-FI ==================== -->
+                <section id="tab-wifi" class="tab-panel">
+                    <div class="cards-grid">
+                        <div class="control-card">
+                            <div class="control-card-head">
+                                <div class="control-card-title-wrap">
+                                    <div class="control-icon-box"><i data-lucide="wifi"></i></div>
+                                    <div>
+                                        <div class="control-card-title">Adaptador Wi-Fi</div>
+                                        <div class="control-card-sub" id="wifiStatusDetail">Detectando...</div>
+                                    </div>
+                                </div>
+                                <label class="switch">
+                                    <input type="checkbox" id="wifiEnabled" onchange="toggleWifi(this.checked)">
+                                    <span class="slider"></span>
+                                </label>
+                            </div>
+                            <div class="control-footer" id="wifiConnected"><span>Sin conexión Wi-Fi activa</span></div>
+                        </div>
+
+                        <div class="control-card">
+                            <div class="control-card-head">
+                                <div class="control-card-title-wrap">
+                                    <div class="control-icon-box purple"><i data-lucide="radar"></i></div>
+                                    <div>
+                                        <div class="control-card-title">Escaneo y conexión</div>
+                                        <div class="control-card-sub">Buscar puntos de acceso cercanos</div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="control-actions row">
+                                <button class="btn btn-primary" onclick="scanWifi()"><i data-lucide="search"></i> Escanear redes</button>
+                                <button class="btn btn-warning" onclick="disconnectWifi()"><i data-lucide="wifi-off"></i> Desconectar</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="toolbar"><h2 class="section-title"><i data-lucide="radio"></i> Redes disponibles</h2></div>
+                    <div class="table-card" style="margin-bottom:1.15rem;">
+                        <div class="table-scroll">
+                            <table>
+                                <thead><tr><th>Señal</th><th>SSID</th><th>Seguridad</th><th>Banda / Canal</th><th>Acción</th></tr></thead>
+                                <tbody id="wifiNetworks"><tr><td colspan="5" class="empty-cell">Pulsa "Escanear redes" para detectar puntos de acceso</td></tr></tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <div class="toolbar">
+                        <h2 class="section-title"><i data-lucide="bookmark"></i> Redes guardadas</h2>
+                        <button class="btn btn-sm" onclick="loadWifiConnections()"><i data-lucide="refresh-cw"></i> Recargar</button>
+                    </div>
+                    <div class="table-card">
+                        <div class="table-scroll">
+                            <table>
+                                <thead><tr><th>SSID</th><th>ID</th><th>Flags</th><th>Estado</th><th>Acción</th></tr></thead>
+                                <tbody id="wifiSaved"><tr><td colspan="5" class="empty-cell">Cargando...</td></tr></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+            </main>
+        </div>
+    </div>
+
+    <!-- MODAL: COMMAND PALETTE (CTRL+K) -->
+    <div id="cmdModal" class="modal">
+        <div class="modal-dialog cmd-dialog">
+            <div class="cmd-input-row">
+                <i data-lucide="search" style="color:var(--accent);"></i>
+                <input type="text" id="cmdSearchInput" placeholder="Ir a vista, contenedor o acción rápida..." oninput="renderCommandPalette()" onkeydown="handleCommandPaletteKey(event)">
+                <span class="kbd">ESC</span>
             </div>
-            <div class="table-card">
-                <div class="table-scroll table-scroll-y">
-                    <table>
-                        <thead><tr><th>Servicio</th><th>Estado</th><th>Sub</th><th>Descripción</th><th>Acción</th></tr></thead>
-                        <tbody id="serviciosBody"><tr><td colspan="5" class="empty-cell">Cargando...</td></tr></tbody>
-                    </table>
-                </div>
-            </div>
-        </section>
+            <div class="cmd-list" id="cmdList"></div>
+        </div>
     </div>
 
     <!-- MODAL: LOGS -->
@@ -532,7 +802,7 @@
                             <i data-lucide="search"></i>
                             <input type="text" class="input-field" id="logFilterInput" placeholder="Filtrar líneas..." oninput="renderLogContent()" style="min-width:190px;">
                         </div>
-                        <select id="logTailSelect" class="input-field" onchange="changeLogTail(this.value)" style="padding:0.45rem 0.65rem;">
+                        <select id="logTailSelect" class="input-field" onchange="changeLogTail(this.value)">
                             <option value="50">50 líneas</option>
                             <option value="100" selected>100 líneas</option>
                             <option value="300">300 líneas</option>
@@ -540,15 +810,9 @@
                         </select>
                     </div>
                     <div class="toolbar-right">
-                        <button class="btn btn-sm" id="logFollowBtn" onclick="toggleLogFollow()">
-                            <i data-lucide="radio"></i> <span>Live</span>
-                        </button>
-                        <button class="btn btn-sm" onclick="copyText(rawLogLines.join('\n'))">
-                            <i data-lucide="copy"></i> Copiar
-                        </button>
-                        <button class="btn btn-sm btn-primary" onclick="downloadLogs()">
-                            <i data-lucide="download"></i> Descargar
-                        </button>
+                        <button class="btn btn-sm" id="logFollowBtn" onclick="toggleLogFollow()"><i data-lucide="radio"></i> Live</button>
+                        <button class="btn btn-sm" onclick="copyText(rawLogLines.join('\n'))"><i data-lucide="copy"></i> Copiar</button>
+                        <button class="btn btn-sm btn-primary" onclick="downloadLogs()"><i data-lucide="download"></i> Descargar</button>
                     </div>
                 </div>
                 <pre class="console-pre" id="logContent">Cargando...</pre>
@@ -556,19 +820,17 @@
         </div>
     </div>
 
-    <!-- MODAL: INSPECT / DETAILS -->
+    <!-- MODAL: INSPECT -->
     <div id="detailModal" class="modal">
         <div class="modal-dialog">
             <div class="modal-head">
-                <h3 id="detailTitle"><i data-lucide="box"></i> <span>Inspeccionar contenedor</span></h3>
+                <h3 id="detailTitle"><i data-lucide="file-code-2"></i> <span>Inspect</span></h3>
                 <div style="display:flex;gap:0.4rem;align-items:center;">
                     <button class="btn btn-sm" onclick="copyText(document.getElementById('detailContent').textContent)"><i data-lucide="copy"></i> Copiar JSON</button>
                     <button class="icon-btn ghost" onclick="closeModal('detailModal')"><i data-lucide="x"></i></button>
                 </div>
             </div>
-            <div class="modal-body">
-                <pre class="console-pre" id="detailContent">Cargando...</pre>
-            </div>
+            <div class="modal-body"><pre class="console-pre" id="detailContent">Cargando...</pre></div>
         </div>
     </div>
 
@@ -583,11 +845,11 @@
         </div>
     </div>
 
-    <!-- MODAL: IMAGES & DISK -->
+    <!-- MODAL: IMAGES -->
     <div id="imagesModal" class="modal">
         <div class="modal-dialog">
             <div class="modal-head">
-                <h3><i data-lucide="layers"></i> <span>Imágenes y almacenamiento Docker</span></h3>
+                <h3><i data-lucide="layers"></i> <span>Imágenes Docker</span></h3>
                 <button class="icon-btn ghost" onclick="closeModal('imagesModal')"><i data-lucide="x"></i></button>
             </div>
             <div class="modal-body">
@@ -598,8 +860,8 @@
                         <input type="text" class="input-field" id="imageSearchInput" placeholder="Buscar imagen..." oninput="renderImagesList()">
                     </div>
                     <div class="toolbar-right">
-                        <button class="btn btn-sm btn-warning" onclick="pruneDockerImages()"><i data-lucide="trash-2"></i> Limpiar imágenes huérfanas</button>
-                        <button class="btn btn-sm btn-warning" onclick="pruneDockerBuilder()"><i data-lucide="eraser"></i> Limpiar build cache</button>
+                        <button class="btn btn-sm btn-warning" onclick="pruneDockerImages()"><i data-lucide="trash-2"></i> Limpiar huérfanas</button>
+                        <button class="btn btn-sm btn-warning" onclick="pruneDockerBuilder()"><i data-lucide="eraser"></i> Limpiar cache</button>
                     </div>
                 </div>
                 <div id="imagesList">Cargando...</div>
@@ -611,7 +873,7 @@
     <div id="execModal" class="modal">
         <div class="modal-dialog md">
             <div class="modal-head">
-                <h3 id="execTitle"><i data-lucide="terminal"></i> <span>Ejecutar comando</span></h3>
+                <h3 id="execTitle"><i data-lucide="terminal"></i> <span>Exec</span></h3>
                 <button class="icon-btn ghost" onclick="closeModal('execModal')"><i data-lucide="x"></i></button>
             </div>
             <div class="modal-body">
@@ -653,7 +915,7 @@
         </div>
     </div>
 
-    <!-- MODAL: IN-APP CONFIRM / PROMPT / INFO -->
+    <!-- MODAL: DIALOG -->
     <div id="dialogModal" class="modal">
         <div class="modal-dialog sm">
             <div class="modal-head">
@@ -661,12 +923,12 @@
                 <button class="icon-btn ghost" onclick="resolveDialog(false)"><i data-lucide="x"></i></button>
             </div>
             <div class="modal-body">
-                <div id="dialogMessage" style="font-size:0.86rem;color:var(--text-secondary);white-space:pre-line;"></div>
+                <div id="dialogMessage" style="font-size:0.85rem;color:var(--text-secondary);white-space:pre-line;"></div>
                 <div id="dialogPromptWrap" style="display:none;">
                     <input type="text" id="dialogPromptInput" class="input-field" style="width:100%;" onkeydown="if(event.key==='Enter')resolveDialog(true)">
                 </div>
             </div>
-            <div class="modal-foot" id="dialogFoot">
+            <div class="modal-foot">
                 <button class="btn" id="dialogCancelBtn" onclick="resolveDialog(false)">Cancelar</button>
                 <button class="btn btn-primary" id="dialogOkBtn" onclick="resolveDialog(true)">Confirmar</button>
             </div>
@@ -679,7 +941,7 @@
             <div class="modal-body" style="padding:1.75rem;">
                 <div class="login-brand">
                     <div class="brand-mark icon-xl"><i data-lucide="server"></i></div>
-                    <h2 style="font-size:1.25rem;font-weight:800;">ISAALAB Dashboard</h2>
+                    <h2 style="font-size:1.25rem;font-weight:800;">ISAALAB Command Center</h2>
                     <p style="font-size:0.8rem;color:var(--text-muted);">Inicia sesión con tus credenciales del servidor</p>
                 </div>
                 <input type="text" id="loginUser" class="input-field" placeholder="Usuario" autocomplete="username" onkeydown="if(event.key==='Enter')doLogin()">
