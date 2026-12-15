@@ -14,6 +14,8 @@ import java.util.Map;
 @Service
 public class DockerService {
 
+    private final ObjectMapper mapper = new ObjectMapper();
+
     public List<ContainerInfo> getContainers() throws IOException {
         ProcessBuilder pb = new ProcessBuilder(
                 "docker", "ps", "-a", "--format",
@@ -31,11 +33,13 @@ public class DockerService {
                 String[] values = line.split("\\|", -1);
                 if (values.length >= 7) {
                     String project = values[5].trim();
+                    String status = values[3];
                     containers.add(new ContainerInfo(
-                            values[0], values[1], values[2], values[3],
-                            values.length >= 5 ? values[4] : "",
-                            project.isEmpty() ? "" : project,
-                            stateFromStatus(values[3]),
+                            values[0], values[1], values[2], status,
+                            values[4],
+                            project,
+                            stateFromStatus(status),
+                            healthFromStatus(status),
                             values[6]
                     ));
                 }
@@ -67,12 +71,16 @@ public class DockerService {
             groupList.add(g);
         }
 
+        long running = containers.stream().filter(c -> "running".equals(c.state())).count();
+        long unhealthy = containers.stream().filter(c -> "unhealthy".equals(c.health())).count();
+
         Map<String, Object> result = new LinkedHashMap<>();
         result.put("groups", groupList);
         result.put("standalone", standalone);
         result.put("total", containers.size());
-        result.put("running", containers.stream().filter(c -> "running".equals(c.state())).count());
-        result.put("stopped", containers.size() - containers.stream().filter(c -> "running".equals(c.state())).count());
+        result.put("running", running);
+        result.put("stopped", containers.size() - running);
+        result.put("unhealthy", unhealthy);
         return result;
     }
 
@@ -82,6 +90,7 @@ public class DockerService {
         s.put("running", containers.stream().filter(c -> "running".equals(c.state())).count());
         s.put("exited", containers.stream().filter(c -> "exited".equals(c.state())).count());
         s.put("paused", containers.stream().filter(c -> "paused".equals(c.state())).count());
+        s.put("unhealthy", containers.stream().filter(c -> "unhealthy".equals(c.health())).count());
         return s;
     }
 
@@ -92,13 +101,20 @@ public class DockerService {
         if (status.startsWith("Restarting")) return "restarting";
         if (status.startsWith("Created")) return "created";
         if (status.startsWith("Dead")) return "dead";
-        return status.split(" ")[0];
+        return status.split(" ")[0].toLowerCase();
+    }
+
+    private String healthFromStatus(String status) {
+        if (status == null) return "none";
+        if (status.contains("(unhealthy)")) return "unhealthy";
+        if (status.contains("(healthy)")) return "healthy";
+        if (status.contains("(health: starting)")) return "starting";
+        return "none";
     }
 
     @SuppressWarnings("unchecked")
     public Map<String, Object> inspectContainer(String id) throws IOException, InterruptedException {
         String json = dockerJson("inspect", id);
-        ObjectMapper mapper = new ObjectMapper();
         List<Map<String, Object>> result = mapper.readValue(json, List.class);
         if (!result.isEmpty()) {
             return result.get(0);
@@ -135,7 +151,6 @@ public class DockerService {
     @SuppressWarnings("unchecked")
     public Map<String, Object> inspectNetwork(String id) throws IOException, InterruptedException {
         String json = dockerJson("network", "inspect", id);
-        ObjectMapper mapper = new ObjectMapper();
         List<Map<String, Object>> result = mapper.readValue(json, List.class);
         if (!result.isEmpty()) {
             return result.get(0);
@@ -145,7 +160,7 @@ public class DockerService {
 
     public List<Map<String, String>> getImages() throws IOException {
         ProcessBuilder pb = new ProcessBuilder(
-                "docker", "images", "--format", "{{.ID}}|{{.Repository}}|{{.Tag}}|{{.Size}}"
+                "docker", "images", "--format", "{{.ID}}|{{.Repository}}|{{.Tag}}|{{.Size}}|{{.CreatedSince}}"
         );
         Process process = pb.start();
 
@@ -162,10 +177,37 @@ public class DockerService {
                     img.put("repository", v[1]);
                     img.put("tag", v[2]);
                     img.put("size", v[3]);
+                    img.put("created", v.length >= 5 ? v[4] : "");
                     images.add(img);
                 }
             }
             return images;
+        }
+    }
+
+    public List<Map<String, String>> getDiskUsage() throws IOException {
+        ProcessBuilder pb = new ProcessBuilder(
+                "docker", "system", "df", "--format", "{{.Type}}|{{.TotalCount}}|{{.Active}}|{{.Size}}|{{.Reclaimable}}"
+        );
+        Process process = pb.start();
+
+        try (BufferedReader reader = new BufferedReader(
+                new InputStreamReader(process.getInputStream()))) {
+            List<Map<String, String>> rows = new ArrayList<>();
+            String line;
+            while ((line = reader.readLine()) != null) {
+                String[] v = line.split("\\|");
+                if (v.length >= 5) {
+                    Map<String, String> row = new LinkedHashMap<>();
+                    row.put("type", v[0]);
+                    row.put("total", v[1]);
+                    row.put("active", v[2]);
+                    row.put("size", v[3]);
+                    row.put("reclaimable", v[4]);
+                    rows.add(row);
+                }
+            }
+            return rows;
         }
     }
 
@@ -184,6 +226,7 @@ public class DockerService {
             while ((line = reader.readLine()) != null) {
                 json.append(line);
             }
+            process.waitFor();
             return json.toString();
         }
     }

@@ -5,1253 +5,700 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>ISAALAB Dashboard</title>
     <link rel="icon" type="image/png" href="/favicon.png">
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <style>
-        :root {
-            --bg: #0a0e1a; --bg-card: rgba(15,23,42,0.8); --border: rgba(51,65,85,0.5);
-            --text: #e2e8f0; --text-muted: #64748b; --accent: #38bdf8;
-            --green: #4ade80; --yellow: #facc15; --red: #f87171; --purple: #a78bfa;
-            --glass: rgba(255,255,255,0.03); --shadow: 0 8px 32px rgba(0,0,0,0.3); --radius: 1.25rem;
-        }
-        .light {
-            --bg: #f0f4f8; --bg-card: rgba(255,255,255,0.85); --border: rgba(203,213,225,0.6);
-            --text: #0f172a; --text-muted: #64748b; --glass: rgba(0,0,0,0.02); --shadow: 0 8px 32px rgba(0,0,0,0.06);
-        }
-        * { margin:0; padding:0; box-sizing:border-box; }
-        body { font-family:'Inter',system-ui,sans-serif; background:var(--bg); color:var(--text); padding:1.5rem; min-height:100vh; transition:background 0.4s,color 0.4s; }
-        .header { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:1rem; margin-bottom:1.5rem; padding:1.25rem 1.75rem; background:var(--bg-card); backdrop-filter:blur(12px); border:1px solid var(--border); border-radius:var(--radius); box-shadow:var(--shadow); }
-        .header-left h1 { font-size:1.5rem; font-weight:800; background:linear-gradient(135deg,#38bdf8,#a78bfa); -webkit-background-clip:text; -webkit-text-fill-color:transparent; letter-spacing:-0.02em; }
-        .header-left .subtitle { font-size:0.85rem; color:var(--text-muted); margin-top:0.15rem; }
-        .header-right { display:flex; gap:0.75rem; align-items:center; flex-wrap:wrap; }
-        .chip { padding:0.4rem 1rem; border-radius:9999px; font-size:0.8rem; font-weight:600; background:var(--glass); border:1px solid var(--border); color:var(--text-muted); display:inline-flex; align-items:center; gap:0.4rem; cursor:pointer; }
-        .chip:hover { border-color:var(--accent); }
-        .chip .dot { width:8px; height:8px; border-radius:50%; display:inline-block; }
-        .chip .dot.green { background:var(--green); box-shadow:0 0 8px var(--green); }
-        .chip .dot.red { background:var(--red); box-shadow:0 0 8px var(--red); }
-
-        .tabs { display:flex; gap:0.35rem; margin-bottom:1.5rem; flex-wrap:wrap; }
-        .tab { padding:0.6rem 1.25rem; border-radius:2rem; font-size:0.85rem; font-weight:600; cursor:pointer; background:var(--glass); border:1px solid var(--border); color:var(--text-muted); transition:all 0.2s; }
-        .tab:hover { border-color:var(--accent); color:var(--text); }
-        .tab.active { background:var(--accent); color:#fff; border-color:var(--accent); }
-
-        .tab-content { display:none; }
-        .tab-content.active { display:block; }
-
-        .gauges { display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:1.25rem; margin-bottom:1rem; }
-        .gauge-card { background:var(--bg-card); backdrop-filter:blur(12px); border:1px solid var(--border); border-radius:var(--radius); padding:1.5rem 1.25rem; box-shadow:var(--shadow); text-align:center; transition:transform 0.3s,border-color 0.3s; }
-        .gauge-card:hover { transform:translateY(-4px); border-color:var(--accent); }
-        .gauge-card .label { font-size:0.7rem; font-weight:600; text-transform:uppercase; letter-spacing:0.1em; color:var(--text-muted); margin-bottom:0.75rem; }
-        .gauge-svg { width:120px; height:120px; margin:0 auto 0.75rem; }
-        .gauge-svg .bg-circle { fill:none; stroke:var(--border); stroke-width:8; }
-        .gauge-svg .progress-circle { fill:none; stroke-width:8; stroke-linecap:round; transform:rotate(-90deg); transform-origin:50% 50%; transition:stroke-dashoffset 1s ease; }
-        .gauge-svg .center-text { font-size:1.5rem; font-weight:800; fill:var(--text); dominant-baseline:central; text-anchor:middle; }
-        .gauge-svg .center-label { font-size:0.6rem; fill:var(--text-muted); dominant-baseline:central; text-anchor:middle; }
-        .gauge-card .detail { font-size:0.75rem; color:var(--text-muted); margin-top:0.25rem; }
-
-        .system-details { display:flex; gap:0.6rem; flex-wrap:wrap; margin-bottom:1.5rem; }
-        .system-details .detail-chip { padding:0.5rem 1rem; background:var(--bg-card); backdrop-filter:blur(12px); border:1px solid var(--border); border-radius:1rem; font-size:0.72rem; color:var(--text-muted); }
-        .system-details .detail-chip strong { color:var(--text); }
-
-        .section-header { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.75rem; margin-bottom:1rem; }
-        .section-header h2 { font-size:1.1rem; font-weight:700; color:var(--text); }
-        .search-box { background:var(--bg-card); backdrop-filter:blur(12px); border:1px solid var(--border); border-radius:2rem; padding:0.6rem 1.25rem; color:var(--text); font-size:0.85rem; min-width:220px; outline:none; transition:border-color 0.3s; }
-        .search-box:focus { border-color:var(--accent); }
-        .search-box::placeholder { color:var(--text-muted); }
-
-        .btn { padding:0.5rem 1rem; border:none; border-radius:2rem; cursor:pointer; font-size:0.8rem; font-weight:600; transition:all 0.2s; background:var(--bg-card); backdrop-filter:blur(12px); border:1px solid var(--border); color:var(--text); }
-        .btn:hover { border-color:var(--accent); color:var(--accent); transform:translateY(-1px); }
-        .btn-primary { background:linear-gradient(135deg,#38bdf8,#818cf8); color:#fff; border:none; }
-        .btn-primary:hover { opacity:0.9; color:#fff; }
-        .btn-danger { background:linear-gradient(135deg,#f87171,#ef4444); color:#fff; border:none; }
-        .btn-danger:hover { opacity:0.9; color:#fff; }
-        .btn-warning { background:linear-gradient(135deg,#fbbf24,#f59e0b); color:#1e293b; border:none; }
-        .btn-warning:hover { opacity:0.9; }
-
-        .table-wrap { background:var(--bg-card); backdrop-filter:blur(12px); border:1px solid var(--border); border-radius:var(--radius); box-shadow:var(--shadow); overflow:hidden; overflow-x:auto; }
-        table { width:100%; border-collapse:collapse; }
-        th { padding:0.9rem 1rem; text-align:left; font-size:0.7rem; font-weight:600; text-transform:uppercase; letter-spacing:0.08em; color:var(--text-muted); background:var(--glass); border-bottom:1px solid var(--border); }
-        td { padding:0.8rem 1rem; font-size:0.85rem; border-bottom:1px solid var(--border); color:var(--text); }
-        tr:last-child td { border-bottom:none; }
-        tr:hover td { background:var(--glass); }
-        .table-wrap pre { background:rgba(0,0,0,0.3); padding:1rem; border-radius:0.75rem; overflow-x:auto; font-size:0.78rem; color:var(--text); max-height:60vh; overflow-y:auto; font-family:'JetBrains Mono','Fira Code',monospace; margin:1rem; }
-
-        .summary-row td { background:var(--glass); font-size:0.8rem; color:var(--text-muted); }
-        .group-header td { background:var(--glass); cursor:pointer; font-weight:600; user-select:none; }
-        .group-header td:hover { background:rgba(56,189,248,0.06); }
-        .group-toggle { display:inline-block; width:1rem; }
-
-        .badge { display:inline-flex; align-items:center; gap:0.35rem; padding:0.2rem 0.7rem; border-radius:9999px; font-size:0.7rem; font-weight:600; }
-        .badge-up { background:rgba(74,222,128,0.15); color:var(--green); }
-        .badge-exited { background:rgba(248,113,113,0.15); color:var(--red); }
-        .badge-paused { background:rgba(250,204,21,0.15); color:var(--yellow); }
-
-        .action-group { display:flex; gap:0.35rem; flex-wrap:wrap; }
-        .action-btn { padding:0.3rem 0.6rem; border:none; border-radius:0.5rem; cursor:pointer; font-size:0.7rem; font-weight:600; transition:all 0.2s; }
-        .action-btn.logs { background:rgba(59,130,246,0.2); color:#60a5fa; }
-        .action-btn.details { background:rgba(139,92,246,0.2); color:#a78bfa; }
-        .action-btn.start { background:rgba(74,222,128,0.2); color:var(--green); }
-        .action-btn.stop { background:rgba(248,113,113,0.2); color:var(--red); }
-        .action-btn.restart { background:rgba(245,158,11,0.2); color:#fbbf24; }
-        .action-btn.danger { background:rgba(239,68,68,0.2); color:var(--red); }
-        .action-btn:hover { filter:brightness(1.3); transform:translateY(-1px); }
-
-        .monitor-actions { display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:1rem; margin-bottom:1.5rem; }
-        .monitor-card { background:var(--bg-card); backdrop-filter:blur(12px); border:1px solid var(--border); border-radius:var(--radius); padding:1.5rem; box-shadow:var(--shadow); text-align:center; display:flex; flex-direction:column; }
-        .monitor-card .icon { font-size:2.5rem; margin-bottom:0.5rem; }
-        .monitor-card .title { font-size:0.85rem; font-weight:600; margin-bottom:0.75rem; color:var(--text-muted); }
-        .monitor-card .title a { text-decoration:none; opacity:0.6; font-size:0.8rem; color:var(--primary,#4f8cff); }
-        .monitor-card .title a:hover { opacity:1; }
-        .info-link { text-decoration:none; color:var(--primary,#4f8cff); opacity:0.7; margin-left:0.25rem; }
-        .info-link:hover { opacity:1; }
-        .monitor-card .btn { width:100%; padding:0.75rem; font-size:0.9rem; }
-        .monitor-card .btn + .btn { margin-top:0.5rem; }
-        .monitor-card .detail { font-size:0.75rem; color:var(--text-muted); margin-top:auto; padding-top:0.75rem; word-break:break-word; }
-
-        .switch { position:relative; display:inline-block; width:56px; height:30px; margin:0.25rem auto; }
-        .switch input { opacity:0; width:0; height:0; }
-        .slider { position:absolute; cursor:pointer; top:0; left:0; right:0; bottom:0; background:var(--border); transition:0.3s; border-radius:30px; }
-        .slider:before { position:absolute; content:""; height:24px; width:24px; left:3px; bottom:3px; background:#fff; transition:0.3s; border-radius:50%; }
-        input:checked + .slider { background:var(--green); }
-        input:checked + .slider:before { transform:translateX(26px); }
-
-        .loading { color:var(--text-muted); text-align:center; padding:3rem; }
-        .error { color:var(--red); text-align:center; padding:2rem; }
-        .modal { display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.6); backdrop-filter:blur(4px); z-index:1000; animation:fadeIn 0.2s ease; }
-        @keyframes fadeIn { from{opacity:0} to{opacity:1} }
-        .modal-content { background:var(--bg-card); backdrop-filter:blur(16px); margin:3% auto; padding:1.75rem; width:92%; max-width:860px; border-radius:var(--radius); border:1px solid var(--border); box-shadow:var(--shadow); max-height:82vh; overflow-y:auto; animation:slideUp 0.3s ease; }
-        @keyframes slideUp { from{transform:translateY(30px);opacity:0} to{transform:translateY(0);opacity:1} }
-        .modal-content pre { background:rgba(0,0,0,0.3); padding:1rem; border-radius:0.75rem; overflow-x:auto; font-size:0.78rem; color:var(--text); max-height:55vh; overflow-y:auto; font-family:'JetBrains Mono','Fira Code',monospace; }
-        .modal-header { display:flex; justify-content:space-between; align-items:center; margin-bottom:1rem; flex-wrap:wrap; gap:0.5rem; }
-        .modal-header h3 { font-size:1.1rem; font-weight:700; color:var(--text); }
-        .close { font-size:1.5rem; cursor:pointer; color:var(--text-muted); transition:color 0.2s; line-height:1; }
-        .close:hover { color:var(--text); }
-
-        .login-modal { max-width:380px; text-align:center; margin:12% auto; }
-        .login-modal input { text-align:center; }
-
-        .toast-container { position:fixed; top:1.25rem; right:1.25rem; z-index:9999; display:flex; flex-direction:column; gap:0.5rem; }
-        .toast { padding:0.75rem 1.25rem; border-radius:0.75rem; font-size:0.85rem; font-weight:500; backdrop-filter:blur(12px); animation:slideIn 0.3s ease; max-width:360px; border:1px solid; }
-        .toast-success { background:rgba(74,222,128,0.15); color:var(--green); border-color:rgba(74,222,128,0.3); }
-        .toast-error { background:rgba(248,113,113,0.15); color:var(--red); border-color:rgba(248,113,113,0.3); }
-        .toast-info { background:rgba(56,189,248,0.15); color:var(--accent); border-color:rgba(56,189,248,0.3); }
-        @keyframes slideIn { from{transform:translateX(100%);opacity:0} to{transform:translateX(0);opacity:1} }
-        .toast-out { animation:slideOut 0.3s ease forwards; }
-        @keyframes slideOut { from{transform:translateX(0);opacity:1} to{transform:translateX(100%);opacity:0} }
-
-        .status-up { color:var(--green); }
-        .status-exited { color:var(--red); }
-        .status-paused { color:var(--yellow); }
-        .process-high-cpu { color:var(--red); font-weight:700; }
-        .text-mono { font-family:'JetBrains Mono','Fira Code',monospace; font-size:0.8rem; }
-
-        @media (max-width:768px) {
-            body { padding:0.75rem; }
-            .header { padding:1rem; }
-            .header-left h1 { font-size:1.2rem; }
-            .gauges { grid-template-columns:repeat(2,1fr); gap:0.75rem; }
-            .gauge-card { padding:1rem 0.75rem; }
-            .gauge-svg { width:90px; height:90px; }
-            .gauge-svg .center-text { font-size:1.1rem; }
-            th,td { padding:0.6rem 0.75rem; font-size:0.75rem; }
-            .modal-content { width:95%; margin:10% auto; padding:1.25rem; }
-            .tabs { gap:0.25rem; }
-            .tab { padding:0.4rem 0.9rem; font-size:0.75rem; }
-        }
-        @media (max-width:480px) {
-            .gauges { grid-template-columns:1fr 1fr; gap:0.5rem; }
-            .gauge-svg { width:75px; height:75px; }
-            .monitor-actions { flex-direction:column; }
-        }
-    </style>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/styles.css">
 </head>
 <body>
     <div class="toast-container" id="toastContainer"></div>
-    <div class="header">
-        <div class="header-left">
-            <h1>⚡ ISAALAB</h1>
-            <div class="subtitle">
-                <span id="serverIp" style="font-family:monospace;">Cargando...</span>
-                <span id="tailscaleIp" style="font-family:monospace;color:var(--purple);"></span>
-                <span style="margin:0 0.4rem">·</span>
-                <span id="serverStatus">Conectando...</span>
-            </div>
-        </div>
-        <div class="header-right">
-            <span class="chip" id="langBtn" onclick="toggleLang()">🇪🇸 ES</span>
-            <span class="chip" id="themeBtn" onclick="toggleTheme()">🌙</span>
-            <span class="chip" id="logoutBtn" onclick="doLogout()" style="display:none;">🔒 Salir</span>
-        </div>
-    </div>
 
-    <div class="tabs" id="tabs">
-        <div class="tab active" data-tab="resumen" onclick="switchTab('resumen')">📊 Resumen</div>
-        <div class="tab" data-tab="monitor" onclick="switchTab('monitor')">🖥 Monitor</div>
-        <div class="tab" data-tab="wifi" onclick="switchTab('wifi')">📶 WiFi</div>
-        <div class="tab" data-tab="procesos" onclick="switchTab('procesos')">⚙ Procesos</div>
-        <div class="tab" data-tab="puertos" onclick="switchTab('puertos')">🚪 Puertos</div>
-        <div class="tab" data-tab="servicios" onclick="switchTab('servicios')">⚡ Servicios</div>
-    </div>
-
-    <div id="tab-resumen" class="tab-content active">
-        <div class="gauges" id="gauges">
-            <div class="gauge-card"><div class="label" data-i18n="cpu">CPU</div>
-                <svg class="gauge-svg" viewBox="0 0 120 120">
-                    <circle class="bg-circle" cx="60" cy="60" r="48"/>
-                    <circle class="progress-circle blue" id="cpuCircle" cx="60" cy="60" r="48" stroke-dasharray="301.6" stroke-dashoffset="301.6"/>
-                    <text class="center-text" id="cpuText" x="60" y="52">0%</text>
-                    <text class="center-label" x="60" y="70">USO</text>
-                </svg>
-                <div class="detail" id="cpuDetail"></div>
-            </div>
-            <div class="gauge-card"><div class="label" data-i18n="ram">RAM</div>
-                <svg class="gauge-svg" viewBox="0 0 120 120">
-                    <circle class="bg-circle" cx="60" cy="60" r="48"/>
-                    <circle class="progress-circle green" id="memCircle" cx="60" cy="60" r="48" stroke-dasharray="301.6" stroke-dashoffset="301.6"/>
-                    <text class="center-text" id="memText" x="60" y="52">0%</text>
-                    <text class="center-label" x="60" y="70">USO</text>
-                </svg>
-                <div class="detail" id="memDetail"></div>
-            </div>
-            <div class="gauge-card"><div class="label" data-i18n="disk">DISCO</div>
-                <svg class="gauge-svg" viewBox="0 0 120 120">
-                    <circle class="bg-circle" cx="60" cy="60" r="48"/>
-                    <circle class="progress-circle purple" id="diskCircle" cx="60" cy="60" r="48" stroke-dasharray="301.6" stroke-dashoffset="301.6"/>
-                    <text class="center-text" id="diskText" x="60" y="52">0%</text>
-                    <text class="center-label" x="60" y="70">USO</text>
-                </svg>
-                <div class="detail" id="diskDetail"></div>
-            </div>
-            <div class="gauge-card"><div class="label">UPTIME</div>
-                <svg class="gauge-svg" viewBox="0 0 120 120">
-                    <circle class="bg-circle" cx="60" cy="60" r="48"/>
-                    <circle class="progress-circle" id="uptimeCircle" cx="60" cy="60" r="48" stroke-dasharray="301.6" stroke-dashoffset="0" style="stroke:#a78bfa;"/>
-                    <text class="center-text" id="uptimeText" x="60" y="52" style="font-size:0.9rem;">0h</text>
-                    <text class="center-label" x="60" y="70">ACTIVO</text>
-                </svg>
-                <div class="detail" id="uptimeDetail"></div>
-            </div>
-        </div>
-        <div class="system-details" id="systemDetails"><span class="detail-chip">Cargando información del sistema...</span></div>
-        <div class="section-header">
-            <h2 data-i18n="containers">🐳 Contenedores</h2>
-            <div style="display:flex;gap:0.5rem;flex-wrap:wrap;">
-                <input type="text" class="search-box" id="searchInput" placeholder="🔍 Buscar..." oninput="filterContainers()">
-                <button class="btn btn-primary" onclick="showNetworks()">🌐 Redes</button>
-                <button class="btn btn-primary" onclick="showImages()">🖼 Imágenes</button>
-                <button class="btn btn-warning" onclick="pruneContainers()">🧹 Limpiar</button>
-            </div>
-        </div>
-        <div class="table-wrap">
-            <table>
-                <thead><tr>
-                    <th></th><th data-i18n="name">Nombre</th><th data-i18n="image">Imagen</th>
-                    <th data-i18n="statusCol">Estado</th><th data-i18n="ports">Puertos</th>
-                    <th>CPU</th><th>RAM</th><th data-i18n="actions">Acciones</th>
-                </tr></thead>
-                <tbody id="containers"><tr><td colspan="8" class="loading" data-i18n="loading">Cargando...</td></tr></tbody>
-            </table>
-        </div>
-    </div>
-
-    <div id="tab-monitor" class="tab-content">
-        <div class="monitor-actions">
-            <div class="monitor-card">
-                <div class="icon">🖥</div>
-                <div class="title">Monitor <a href="javascript:void(0)" onclick="cardInfo('monitor')" title="Qué hace esto">ℹ️</a></div>
-                <button class="btn btn-primary" onclick="monitorOn()">🔛 Encender</button>
-                <button class="btn btn-warning" onclick="monitorOff()">🔴 Apagar</button>
-                <div class="detail" id="monitorStatus">Estado: —</div>
-            </div>
-            <div class="monitor-card">
-                <div class="icon">⏱</div>
-                <div class="title">Apagado / Reinicio programado <a href="javascript:void(0)" onclick="cardInfo('schedule')" title="Qué hace esto">ℹ️</a></div>
-                <div style="display:flex;align-items:center;justify-content:center;gap:0.5rem;margin-bottom:0.75rem;">
-                    <input type="number" id="powerMinutes" min="1" value="30" style="width:80px;padding:0.4rem 0.6rem;border-radius:0.75rem;border:1px solid var(--border);background:var(--bg-card);color:var(--text);text-align:center;">
-                    <span style="font-size:0.75rem;color:var(--text-muted);">min</span>
+    <div class="app-shell">
+        <!-- Top Bar -->
+        <header class="topbar">
+            <div class="brand-area">
+                <div class="brand-mark icon-lg"><i data-lucide="server"></i></div>
+                <div>
+                    <div class="brand-title">
+                        <h1>ISAALAB</h1>
+                        <span class="status-pill" id="serverStatus">
+                            <span class="pulse-dot"></span>
+                            <span id="serverStatusText">Conectando...</span>
+                        </span>
+                    </div>
+                    <div class="host-meta">
+                        <span class="meta-pill" id="serverIp" onclick="copyText(this.dataset.copy)" title="Copiar IP local">
+                            <i data-lucide="network"></i>
+                            <span id="serverIpText">Cargando...</span>
+                        </span>
+                        <span class="meta-pill ts" id="tailscaleIp" style="display:none;" onclick="copyText(this.dataset.copy)" title="Copiar IP Tailscale">
+                            <i data-lucide="shield-check"></i>
+                            <span id="tailscaleIpText"></span>
+                        </span>
+                    </div>
                 </div>
-                <button class="btn btn-warning" onclick="schedulePower('reboot')">🔄 Programar reinicio</button>
-                <button class="btn btn-danger" onclick="schedulePower('shutdown')">⏻ Programar apagado</button>
-                <div class="detail" id="powerScheduleStatus">Consultando programación...</div>
             </div>
-            <div class="monitor-card">
-                <div class="icon">⚡</div>
-                <div class="title">Acciones inmediatas <a href="javascript:void(0)" onclick="cardInfo('inmediate')" title="Qué hace esto">ℹ️</a></div>
-                <button class="btn btn-warning" onclick="powerAction('reboot')">🔄 Reiniciar ahora</button>
-                <button class="btn btn-danger" onclick="powerAction('shutdown')">⏻ Apagar ahora</button>
-                <button class="btn" onclick="loadPowerStatus()">🔄 Actualizar estado</button>
+
+            <div class="topbar-controls">
+                <div class="refresh-group" title="Auto-actualización">
+                    <button class="icon-btn ghost" id="autoRefreshToggle" onclick="toggleAutoRefresh()" title="Pausar/Reanudar">
+                        <i data-lucide="pause"></i>
+                    </button>
+                    <select id="refreshIntervalSelect" onchange="setRefreshInterval(this.value)">
+                        <option value="5000" selected>5s</option>
+                        <option value="10000">10s</option>
+                        <option value="30000">30s</option>
+                        <option value="0">Off</option>
+                    </select>
+                    <button class="icon-btn ghost" id="manualRefreshBtn" onclick="manualRefresh()" title="Actualizar ahora">
+                        <i data-lucide="refresh-cw"></i>
+                    </button>
+                </div>
+
+                <button class="icon-btn" id="langBtn" onclick="toggleLang()" title="Cambiar idioma">
+                    <i data-lucide="globe"></i>
+                    <span id="langLabel">ES</span>
+                </button>
+                <button class="icon-btn square" id="themeBtn" onclick="toggleTheme()" title="Cambiar tema">
+                    <i data-lucide="sun" id="themeIcon"></i>
+                </button>
+                <button class="icon-btn danger" id="logoutBtn" onclick="doLogout()" style="display:none;">
+                    <i data-lucide="log-out"></i>
+                    <span data-i18n="logout">Salir</span>
+                </button>
             </div>
-            <div class="monitor-card">
-                <div class="icon">⌨️</div>
-                <div class="title">Teclado <a href="javascript:void(0)" onclick="cardInfo('keyboard')" title="Qué hace esto">ℹ️</a></div>
-                <button class="btn btn-warning" onclick="keyboardOff()">🔒 Desactivar</button>
-                <button class="btn btn-primary" onclick="keyboardOn()">🔓 Activar</button>
-                <div class="detail" id="keyboardStatus">Estado: —</div>
+        </header>
+
+        <!-- Navigation Tabs -->
+        <nav class="nav-tabs" id="tabs">
+            <button class="nav-tab active" data-tab="resumen" onclick="switchTab('resumen')">
+                <i data-lucide="layout-dashboard"></i>
+                <span data-i18n="tabOverview">Resumen</span>
+                <span class="tab-count" id="tabContainerCount">0</span>
+            </button>
+            <button class="nav-tab" data-tab="monitor" onclick="switchTab('monitor')">
+                <i data-lucide="sliders-horizontal"></i>
+                <span data-i18n="tabControl">Control</span>
+            </button>
+            <button class="nav-tab" data-tab="wifi" onclick="switchTab('wifi')">
+                <i data-lucide="wifi"></i>
+                <span>Wi-Fi</span>
+            </button>
+            <button class="nav-tab" data-tab="procesos" onclick="switchTab('procesos')">
+                <i data-lucide="cpu"></i>
+                <span data-i18n="tabProcesses">Procesos</span>
+            </button>
+            <button class="nav-tab" data-tab="puertos" onclick="switchTab('puertos')">
+                <i data-lucide="plug"></i>
+                <span data-i18n="tabPorts">Puertos</span>
+            </button>
+            <button class="nav-tab" data-tab="servicios" onclick="switchTab('servicios')">
+                <i data-lucide="cog"></i>
+                <span data-i18n="tabServices">Servicios</span>
+            </button>
+        </nav>
+
+        <!-- TAB 1: OVERVIEW -->
+        <section id="tab-resumen" class="tab-panel active">
+            <!-- KPI Row -->
+            <div class="kpi-grid">
+                <div class="kpi-card">
+                    <div class="kpi-left">
+                        <span class="kpi-label"><i data-lucide="cpu"></i> <span data-i18n="cpu">CPU</span></span>
+                        <div class="kpi-value" id="cpuText">0.0%</div>
+                        <div class="kpi-sub" id="cpuDetail">Load: —</div>
+                    </div>
+                    <svg class="kpi-ring" viewBox="0 0 72 72">
+                        <circle class="ring-bg" cx="36" cy="36" r="28"/>
+                        <circle class="ring-fg" id="cpuCircle" cx="36" cy="36" r="28" stroke="#38bdf8" stroke-dasharray="175.93" stroke-dashoffset="175.93"/>
+                    </svg>
+                </div>
+
+                <div class="kpi-card">
+                    <div class="kpi-left">
+                        <span class="kpi-label"><i data-lucide="memory-stick"></i> <span data-i18n="ram">RAM</span></span>
+                        <div class="kpi-value" id="memText">0.0%</div>
+                        <div class="kpi-sub" id="memDetail">0G / 0G</div>
+                    </div>
+                    <svg class="kpi-ring" viewBox="0 0 72 72">
+                        <circle class="ring-bg" cx="36" cy="36" r="28"/>
+                        <circle class="ring-fg" id="memCircle" cx="36" cy="36" r="28" stroke="#22c55e" stroke-dasharray="175.93" stroke-dashoffset="175.93"/>
+                    </svg>
+                </div>
+
+                <div class="kpi-card">
+                    <div class="kpi-left">
+                        <span class="kpi-label"><i data-lucide="hard-drive"></i> <span data-i18n="disk">DISCO</span></span>
+                        <div class="kpi-value" id="diskText">0.0%</div>
+                        <div class="kpi-sub" id="diskDetail">0G / 0G</div>
+                    </div>
+                    <svg class="kpi-ring" viewBox="0 0 72 72">
+                        <circle class="ring-bg" cx="36" cy="36" r="28"/>
+                        <circle class="ring-fg" id="diskCircle" cx="36" cy="36" r="28" stroke="#a78bfa" stroke-dasharray="175.93" stroke-dashoffset="175.93"/>
+                    </svg>
+                </div>
+
+                <div class="kpi-card">
+                    <div class="kpi-left">
+                        <span class="kpi-label"><i data-lucide="clock"></i> <span>UPTIME</span></span>
+                        <div class="kpi-value" id="uptimeText">—</div>
+                        <div class="kpi-sub" id="uptimeDetail">Cargando...</div>
+                    </div>
+                    <svg class="kpi-ring" viewBox="0 0 72 72">
+                        <circle class="ring-bg" cx="36" cy="36" r="28"/>
+                        <circle class="ring-fg" id="uptimeCircle" cx="36" cy="36" r="28" stroke="#818cf8" stroke-dasharray="175.93" stroke-dashoffset="0"/>
+                    </svg>
+                </div>
             </div>
-            <div class="monitor-card">
-                <div class="icon">🧹</div>
-                <div class="title">Actualizar sistema <a href="javascript:void(0)" onclick="cardInfo('apt')" title="Qué hace esto">ℹ️</a></div>
-                <button class="btn btn-primary" onclick="aptUpdate()">🔄 Actualizar lista</button>
-                <button class="btn btn-warning" onclick="aptUpgrade()">⬆️ Actualizar sistema</button>
-                <div class="detail" id="aptStatus">Consultando actualizaciones...</div>
-                <pre id="aptLog" style="margin-top:0.5rem;background:rgba(0,0,0,0.3);padding:0.5rem;border-radius:0.5rem;font-size:0.7rem;max-height:120px;overflow-y:auto;text-align:left;color:var(--text-muted);">—</pre>
+
+            <!-- Live Chart + Hardware Specs -->
+            <div class="overview-grid">
+                <div class="panel-card">
+                    <div class="panel-card-header">
+                        <div class="panel-card-title">
+                            <i data-lucide="activity"></i>
+                            <span data-i18n="liveTelemetry">Telemetría en tiempo real</span>
+                        </div>
+                        <div class="chart-legend">
+                            <span class="legend-item"><span class="legend-swatch" style="background:#38bdf8;"></span>CPU %</span>
+                            <span class="legend-item"><span class="legend-swatch" style="background:#22c55e;"></span>RAM %</span>
+                        </div>
+                    </div>
+                    <div class="chart-box">
+                        <canvas id="telemetryChart"></canvas>
+                    </div>
+                </div>
+
+                <div class="panel-card">
+                    <div class="panel-card-header">
+                        <div class="panel-card-title">
+                            <i data-lucide="info"></i>
+                            <span data-i18n="systemInfo">Información del host</span>
+                        </div>
+                        <span class="badge badge-blue" id="swapBadge">Swap: 0%</span>
+                    </div>
+                    <div class="spec-list" id="systemDetails">
+                        <div class="spec-row"><span class="spec-key">Cargando...</span></div>
+                    </div>
+                </div>
             </div>
-        </div>
-        <div class="table-wrap">
-            <pre id="powerLog" style="margin:0;border-radius:0;background:var(--glass);">Resultados de comandos aparecerán aquí...</pre>
+
+            <!-- Docker Containers Section -->
+            <div class="toolbar">
+                <div class="toolbar-left">
+                    <h2 class="section-title">
+                        <i data-lucide="boxes"></i>
+                        <span data-i18n="containers">Contenedores Docker</span>
+                    </h2>
+                    <div class="filter-pills" id="containerFilters">
+                        <button class="filter-pill active" data-filter="all" onclick="setContainerFilter('all')" data-i18n="filterAll">Todos</button>
+                        <button class="filter-pill" data-filter="running" onclick="setContainerFilter('running')" data-i18n="filterRunning">Activos</button>
+                        <button class="filter-pill" data-filter="stopped" onclick="setContainerFilter('stopped')" data-i18n="filterStopped">Detenidos</button>
+                        <button class="filter-pill" data-filter="unhealthy" onclick="setContainerFilter('unhealthy')" data-i18n="filterAlerts">Alertas</button>
+                    </div>
+                </div>
+
+                <div class="toolbar-right">
+                    <div class="search-wrap">
+                        <i data-lucide="search"></i>
+                        <input type="text" class="input-field" id="searchInput" placeholder="Buscar contenedor, imagen o puerto..." oninput="filterContainers()">
+                    </div>
+                    <button class="btn" onclick="toggleAllGroups()" id="toggleGroupsBtn" title="Contraer o expandir todos los grupos">
+                        <i data-lucide="chevrons-up-down"></i>
+                    </button>
+                    <button class="btn" onclick="showNetworks()">
+                        <i data-lucide="share-2"></i>
+                        <span data-i18n="networks">Redes</span>
+                    </button>
+                    <button class="btn" onclick="showImages()">
+                        <i data-lucide="layers"></i>
+                        <span data-i18n="images">Imágenes y Disco</span>
+                    </button>
+                    <button class="btn btn-warning" onclick="pruneContainers()">
+                        <i data-lucide="trash-2"></i>
+                        <span data-i18n="prune">Limpiar</span>
+                    </button>
+                </div>
+            </div>
+
+            <div class="table-card">
+                <div class="table-scroll">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th style="width:42px;"></th>
+                                <th data-i18n="name">Contenedor / Imagen</th>
+                                <th data-i18n="statusCol">Estado</th>
+                                <th data-i18n="ports">Puertos</th>
+                                <th>CPU</th>
+                                <th>RAM</th>
+                                <th data-i18n="actions">Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody id="containers">
+                            <tr><td colspan="7" class="empty-cell" data-i18n="loading">Cargando...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB 2: CONTROL / SYSTEM -->
+        <section id="tab-monitor" class="tab-panel">
+            <div class="cards-grid">
+                <!-- Monitor DPMS -->
+                <div class="control-card">
+                    <div class="control-card-head">
+                        <div class="control-card-title-wrap">
+                            <div class="control-icon-box"><i data-lucide="monitor"></i></div>
+                            <div>
+                                <div class="control-card-title">Pantalla / Monitor</div>
+                                <div class="control-card-sub">Control DPMS y backlight</div>
+                            </div>
+                        </div>
+                        <button class="icon-btn ghost" onclick="cardInfo('monitor')" title="Información"><i data-lucide="help-circle"></i></button>
+                    </div>
+                    <div class="control-actions row">
+                        <button class="btn btn-primary" onclick="monitorOn()"><i data-lucide="sun"></i> Encender</button>
+                        <button class="btn btn-warning" onclick="monitorOff()"><i data-lucide="moon"></i> Apagar</button>
+                    </div>
+                    <div class="control-footer" id="monitorStatus">
+                        <span>Consultando estado...</span>
+                    </div>
+                </div>
+
+                <!-- Physical Keyboard -->
+                <div class="control-card">
+                    <div class="control-card-head">
+                        <div class="control-card-title-wrap">
+                            <div class="control-icon-box purple"><i data-lucide="keyboard"></i></div>
+                            <div>
+                                <div class="control-card-title">Teclado físico</div>
+                                <div class="control-card-sub">Bloqueo del teclado de la laptop</div>
+                            </div>
+                        </div>
+                        <button class="icon-btn ghost" onclick="cardInfo('keyboard')" title="Información"><i data-lucide="help-circle"></i></button>
+                    </div>
+                    <div class="control-actions row">
+                        <button class="btn btn-warning" onclick="keyboardOff()"><i data-lucide="lock"></i> Bloquear</button>
+                        <button class="btn btn-success" onclick="keyboardOn()"><i data-lucide="unlock"></i> Activar</button>
+                    </div>
+                    <div class="control-footer" id="keyboardStatus">
+                        <span>Estado: —</span>
+                    </div>
+                </div>
+
+                <!-- Scheduled Power -->
+                <div class="control-card">
+                    <div class="control-card-head">
+                        <div class="control-card-title-wrap">
+                            <div class="control-icon-box yellow"><i data-lucide="timer"></i></div>
+                            <div>
+                                <div class="control-card-title">Energía programada</div>
+                                <div class="control-card-sub">Reinicio o apagado con temporizador</div>
+                            </div>
+                        </div>
+                        <button class="icon-btn ghost" onclick="cardInfo('schedule')" title="Información"><i data-lucide="help-circle"></i></button>
+                    </div>
+                    <div class="preset-row">
+                        <button class="preset-chip" onclick="setPowerPreset(5)">5m</button>
+                        <button class="preset-chip" onclick="setPowerPreset(15)">15m</button>
+                        <button class="preset-chip active" onclick="setPowerPreset(30)">30m</button>
+                        <button class="preset-chip" onclick="setPowerPreset(60)">60m</button>
+                    </div>
+                    <div style="display:flex;align-items:center;gap:0.5rem;">
+                        <input type="number" id="powerMinutes" class="input-field" min="1" value="30" style="width:90px;text-align:center;">
+                        <span class="text-muted" style="font-size:0.8rem;">minutos</span>
+                    </div>
+                    <div class="control-actions row">
+                        <button class="btn btn-warning" onclick="schedulePower('reboot')"><i data-lucide="rotate-cw"></i> Reiniciar</button>
+                        <button class="btn btn-danger" onclick="schedulePower('shutdown')"><i data-lucide="power"></i> Apagar</button>
+                    </div>
+                    <div class="control-footer" id="powerScheduleStatus">
+                        <span>Consultando programación...</span>
+                    </div>
+                </div>
+
+                <!-- Immediate Power -->
+                <div class="control-card">
+                    <div class="control-card-head">
+                        <div class="control-card-title-wrap">
+                            <div class="control-icon-box red"><i data-lucide="power"></i></div>
+                            <div>
+                                <div class="control-card-title">Acciones inmediatas</div>
+                                <div class="control-card-sub">Control directo de energía del host</div>
+                            </div>
+                        </div>
+                        <button class="icon-btn ghost" onclick="cardInfo('inmediate')" title="Información"><i data-lucide="help-circle"></i></button>
+                    </div>
+                    <div class="control-actions">
+                        <button class="btn btn-warning" onclick="powerAction('reboot')"><i data-lucide="rotate-cw"></i> Reiniciar servidor ahora</button>
+                        <button class="btn btn-danger" onclick="powerAction('shutdown')"><i data-lucide="power-off"></i> Apagar servidor ahora</button>
+                    </div>
+                    <div class="control-footer">
+                        <span>Requiere confirmación</span>
+                        <button class="btn btn-sm" onclick="loadPowerStatus()"><i data-lucide="refresh-cw"></i> Estado</button>
+                    </div>
+                </div>
+
+                <!-- APT Updates -->
+                <div class="control-card" style="grid-column: span 2;">
+                    <div class="control-card-head">
+                        <div class="control-card-title-wrap">
+                            <div class="control-icon-box green"><i data-lucide="package-check"></i></div>
+                            <div>
+                                <div class="control-card-title">Actualizaciones del sistema (APT)</div>
+                                <div class="control-card-sub">Actualización segura sin reiniciar Docker, Tailscale ni kernel</div>
+                            </div>
+                        </div>
+                        <button class="icon-btn ghost" onclick="cardInfo('apt')" title="Información"><i data-lucide="help-circle"></i></button>
+                    </div>
+                    <div class="control-actions row">
+                        <button class="btn btn-primary" onclick="aptUpdate()"><i data-lucide="refresh-cw"></i> Actualizar índice (apt update)</button>
+                        <button class="btn btn-warning" onclick="aptUpgrade()"><i data-lucide="arrow-up-circle"></i> Instalar actualizaciones seguras</button>
+                    </div>
+                    <div id="aptStatus" style="font-size:0.82rem;color:var(--text-secondary);">Consultando actualizaciones...</div>
+                    <pre class="console-pre compact" id="aptLog">—</pre>
+                </div>
+            </div>
+
+            <div class="panel-card">
+                <div class="panel-card-header">
+                    <div class="panel-card-title"><i data-lucide="terminal"></i> Salida de comandos</div>
+                    <button class="btn btn-sm" onclick="copyText(document.getElementById('powerLog').textContent)"><i data-lucide="copy"></i> Copiar</button>
+                </div>
+                <pre class="console-pre compact" id="powerLog">Los resultados de los comandos de control aparecerán aquí...</pre>
+            </div>
+        </section>
+
+        <!-- TAB 3: WI-FI -->
+        <section id="tab-wifi" class="tab-panel">
+            <div class="cards-grid">
+                <div class="control-card">
+                    <div class="control-card-head">
+                        <div class="control-card-title-wrap">
+                            <div class="control-icon-box"><i data-lucide="wifi"></i></div>
+                            <div>
+                                <div class="control-card-title">Adaptador Wi-Fi</div>
+                                <div class="control-card-sub" id="wifiStatusDetail">Detectando...</div>
+                            </div>
+                        </div>
+                        <label class="switch">
+                            <input type="checkbox" id="wifiEnabled" onchange="toggleWifi(this.checked)">
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+                    <div class="control-footer" id="wifiConnected">
+                        <span>No conectado</span>
+                    </div>
+                </div>
+
+                <div class="control-card">
+                    <div class="control-card-head">
+                        <div class="control-card-title-wrap">
+                            <div class="control-icon-box purple"><i data-lucide="radar"></i></div>
+                            <div>
+                                <div class="control-card-title">Escaneo y conexión</div>
+                                <div class="control-card-sub">Buscar puntos de acceso cercanos</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="control-actions row">
+                        <button class="btn btn-primary" onclick="scanWifi()"><i data-lucide="search"></i> Escanear redes</button>
+                        <button class="btn btn-warning" onclick="disconnectWifi()"><i data-lucide="wifi-off"></i> Desconectar</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="toolbar">
+                <h2 class="section-title"><i data-lucide="radio"></i> Redes disponibles</h2>
+            </div>
+            <div class="table-card" style="margin-bottom:1.25rem;">
+                <div class="table-scroll">
+                    <table>
+                        <thead><tr><th>Señal</th><th>SSID</th><th>Seguridad</th><th>Banda / Canal</th><th>Acción</th></tr></thead>
+                        <tbody id="wifiNetworks"><tr><td colspan="5" class="empty-cell">Pulsa "Escanear redes" para detectar puntos de acceso</td></tr></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="toolbar">
+                <h2 class="section-title"><i data-lucide="bookmark"></i> Redes guardadas</h2>
+                <button class="btn btn-sm" onclick="loadWifiConnections()"><i data-lucide="refresh-cw"></i> Recargar</button>
+            </div>
+            <div class="table-card">
+                <div class="table-scroll">
+                    <table>
+                        <thead><tr><th>SSID</th><th>ID</th><th>Flags</th><th>Estado</th><th>Acción</th></tr></thead>
+                        <tbody id="wifiSaved"><tr><td colspan="5" class="empty-cell">Cargando...</td></tr></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB 4: PROCESSES -->
+        <section id="tab-procesos" class="tab-panel">
+            <div class="toolbar">
+                <div class="toolbar-left">
+                    <h2 class="section-title"><i data-lucide="cpu"></i> <span data-i18n="tabProcesses">Procesos del sistema</span></h2>
+                    <div class="filter-pills">
+                        <button class="filter-pill active" id="sortCpuBtn" onclick="setProcessSort('cpu')">Ordenar por CPU</button>
+                        <button class="filter-pill" id="sortMemBtn" onclick="setProcessSort('mem')">Ordenar por RAM</button>
+                    </div>
+                </div>
+                <div class="toolbar-right">
+                    <div class="search-wrap">
+                        <i data-lucide="search"></i>
+                        <input type="text" class="input-field" id="processSearch" placeholder="Filtrar PID, usuario o comando..." oninput="renderProcesses()">
+                    </div>
+                    <button class="btn btn-primary" onclick="loadProcesses()"><i data-lucide="refresh-cw"></i> Recargar</button>
+                </div>
+            </div>
+            <div class="table-card">
+                <div class="table-scroll table-scroll-y">
+                    <table>
+                        <thead>
+                            <tr><th>PID</th><th>Usuario</th><th>CPU %</th><th>RAM %</th><th>Comando</th><th>Acción</th></tr>
+                        </thead>
+                        <tbody id="procesosBody"><tr><td colspan="6" class="empty-cell">Cargando...</td></tr></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB 5: PORTS -->
+        <section id="tab-puertos" class="tab-panel">
+            <div class="toolbar">
+                <h2 class="section-title"><i data-lucide="plug"></i> <span data-i18n="openPorts">Puertos abiertos (TCP / UDP)</span></h2>
+                <div class="toolbar-right">
+                    <div class="search-wrap">
+                        <i data-lucide="search"></i>
+                        <input type="text" class="input-field" id="portSearch" placeholder="Filtrar puerto o proceso..." oninput="renderPorts()">
+                    </div>
+                    <button class="btn btn-primary" onclick="loadPorts()"><i data-lucide="refresh-cw"></i> Recargar</button>
+                </div>
+            </div>
+            <div class="table-card">
+                <div class="table-scroll table-scroll-y">
+                    <table>
+                        <thead><tr><th>Protocolo</th><th>Estado</th><th>Dirección Local</th><th>Peer</th><th>Proceso</th></tr></thead>
+                        <tbody id="puertosBody"><tr><td colspan="5" class="empty-cell">Cargando...</td></tr></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB 6: SYSTEMD SERVICES -->
+        <section id="tab-servicios" class="tab-panel">
+            <div class="toolbar">
+                <div class="toolbar-left">
+                    <h2 class="section-title"><i data-lucide="cog"></i> <span data-i18n="systemdServices">Servicios systemd</span></h2>
+                    <div class="filter-pills" id="serviceFilters">
+                        <button class="filter-pill active" data-filter="all" onclick="setServiceFilter('all')">Todos</button>
+                        <button class="filter-pill" data-filter="active" onclick="setServiceFilter('active')">Activos</button>
+                        <button class="filter-pill" data-filter="failed" onclick="setServiceFilter('failed')">Inactivos / Fallidos</button>
+                    </div>
+                </div>
+                <div class="toolbar-right">
+                    <div class="search-wrap">
+                        <i data-lucide="search"></i>
+                        <input type="text" class="input-field" id="serviceSearch" placeholder="Buscar servicio..." oninput="renderServices()">
+                    </div>
+                    <button class="btn btn-primary" onclick="loadServices()"><i data-lucide="refresh-cw"></i> Recargar</button>
+                </div>
+            </div>
+            <div class="table-card">
+                <div class="table-scroll table-scroll-y">
+                    <table>
+                        <thead><tr><th>Servicio</th><th>Estado</th><th>Sub</th><th>Descripción</th><th>Acción</th></tr></thead>
+                        <tbody id="serviciosBody"><tr><td colspan="5" class="empty-cell">Cargando...</td></tr></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <!-- MODAL: LOGS -->
+    <div id="logModal" class="modal">
+        <div class="modal-dialog">
+            <div class="modal-head">
+                <h3 id="logTitle"><i data-lucide="scroll-text"></i> <span>Logs</span></h3>
+                <button class="icon-btn ghost" onclick="closeModal('logModal')"><i data-lucide="x"></i></button>
+            </div>
+            <div class="modal-body">
+                <div class="toolbar" style="margin-bottom:0;">
+                    <div class="toolbar-left">
+                        <div class="search-wrap">
+                            <i data-lucide="search"></i>
+                            <input type="text" class="input-field" id="logFilterInput" placeholder="Filtrar líneas..." oninput="renderLogContent()" style="min-width:190px;">
+                        </div>
+                        <select id="logTailSelect" class="input-field" onchange="changeLogTail(this.value)" style="padding:0.45rem 0.65rem;">
+                            <option value="50">50 líneas</option>
+                            <option value="100" selected>100 líneas</option>
+                            <option value="300">300 líneas</option>
+                            <option value="500">500 líneas</option>
+                        </select>
+                    </div>
+                    <div class="toolbar-right">
+                        <button class="btn btn-sm" id="logFollowBtn" onclick="toggleLogFollow()">
+                            <i data-lucide="radio"></i> <span>Live</span>
+                        </button>
+                        <button class="btn btn-sm" onclick="copyText(rawLogLines.join('\n'))">
+                            <i data-lucide="copy"></i> Copiar
+                        </button>
+                        <button class="btn btn-sm btn-primary" onclick="downloadLogs()">
+                            <i data-lucide="download"></i> Descargar
+                        </button>
+                    </div>
+                </div>
+                <pre class="console-pre" id="logContent">Cargando...</pre>
+            </div>
         </div>
     </div>
 
-    <div id="tab-wifi" class="tab-content">
-        <div class="monitor-actions">
-            <div class="monitor-card">
-                <div class="icon">📶</div>
-                <div class="title">Tarjeta WiFi</div>
-                <label class="switch">
-                    <input type="checkbox" id="wifiEnabled" onchange="toggleWifi(this.checked)">
-                    <span class="slider"></span>
-                </label>
-                <div class="detail" id="wifiStatusDetail">Detectando...</div>
+    <!-- MODAL: INSPECT / DETAILS -->
+    <div id="detailModal" class="modal">
+        <div class="modal-dialog">
+            <div class="modal-head">
+                <h3 id="detailTitle"><i data-lucide="box"></i> <span>Inspeccionar contenedor</span></h3>
+                <div style="display:flex;gap:0.4rem;align-items:center;">
+                    <button class="btn btn-sm" onclick="copyText(document.getElementById('detailContent').textContent)"><i data-lucide="copy"></i> Copiar JSON</button>
+                    <button class="icon-btn ghost" onclick="closeModal('detailModal')"><i data-lucide="x"></i></button>
+                </div>
             </div>
-            <div class="monitor-card">
-                <div class="icon">🔍</div>
-                <div class="title">Redes disponibles</div>
-                <button class="btn btn-primary" onclick="scanWifi()">📡 Escanear redes</button>
-                <div class="detail" id="wifiConnected">—</div>
-            </div>
-        </div>
-        <div class="section-header">
-            <h2>📶 Redes WiFi encontradas</h2>
-            <div style="display:flex;gap:0.5rem;flex-wrap:wrap;">
-                <button class="btn btn-primary" onclick="loadWifiConnections()">🔗 Redes guardadas</button>
-                <button class="btn btn-warning" onclick="disconnectWifi()">✖ Desconectar</button>
-            </div>
-        </div>
-        <div class="table-wrap">
-            <table>
-                <thead><tr><th>Señal</th><th>SSID</th><th>Seguridad</th><th>Canal</th><th>Acciones</th></tr></thead>
-                <tbody id="wifiNetworks"><tr><td colspan="5" class="loading">Escanea para ver redes</td></tr></tbody>
-            </table>
-        </div>
-        <div class="section-header" style="margin-top:1.25rem;">
-            <h2>🔗 Redes guardadas</h2>
-        </div>
-        <div class="table-wrap">
-            <table>
-                <thead><tr><th>SSID</th><th>ID</th><th>Flags</th><th>Estado</th><th>Acción</th></tr></thead>
-                <tbody id="wifiSaved"><tr><td colspan="5" class="loading">Cargando...</td></tr></tbody>
-            </table>
-        </div>
-    </div>
-
-    <div id="tab-procesos" class="tab-content">
-        <div class="section-header">
-            <h2>⚙ Procesos</h2>
-            <div style="display:flex;gap:0.5rem;">
-                <button class="btn btn-primary" onclick="loadProcesses()">🔄 Recargar</button>
-            </div>
-        </div>
-        <div class="table-wrap">
-            <div style="max-height:70vh;overflow-y:auto;">
-                <table>
-                    <thead><tr>
-                        <th>PID</th><th>Usuario</th><th>CPU%</th><th>MEM%</th>
-                        <th>Comando</th><th>Acción</th>
-                    </tr></thead>
-                    <tbody id="procesosBody"><tr><td colspan="6" class="loading">Cargando...</td></tr></tbody>
-                </table>
+            <div class="modal-body">
+                <pre class="console-pre" id="detailContent">Cargando...</pre>
             </div>
         </div>
     </div>
 
-    <div id="tab-puertos" class="tab-content">
-        <div class="section-header">
-            <h2>🚪 Puertos abiertos</h2>
-            <button class="btn btn-primary" onclick="loadPorts()">🔄 Recargar</button>
-        </div>
-        <div class="table-wrap">
-            <table>
-                <thead><tr><th>Proto</th><th>Local</th><th>Peer</th><th>Proceso</th></tr></thead>
-                <tbody id="puertosBody"><tr><td colspan="4" class="loading">Cargando...</td></tr></tbody>
-            </table>
+    <!-- MODAL: NETWORKS -->
+    <div id="networkModal" class="modal">
+        <div class="modal-dialog md">
+            <div class="modal-head">
+                <h3><i data-lucide="share-2"></i> <span>Redes Docker</span></h3>
+                <button class="icon-btn ghost" onclick="closeModal('networkModal')"><i data-lucide="x"></i></button>
+            </div>
+            <div class="modal-body" id="networkList">Cargando...</div>
         </div>
     </div>
 
-    <div id="tab-servicios" class="tab-content">
-        <div class="section-header">
-            <h2>⚡ Servicios systemd</h2>
-            <button class="btn btn-primary" onclick="loadServices()">🔄 Recargar</button>
-        </div>
-        <div class="table-wrap">
-            <div style="max-height:70vh;overflow-y:auto;">
-                <table>
-                    <thead><tr><th>Servicio</th><th>Activo</th><th>Sub</th><th>Acción</th></tr></thead>
-                    <tbody id="serviciosBody"><tr><td colspan="4" class="loading">Cargando...</td></tr></tbody>
-                </table>
+    <!-- MODAL: IMAGES & DISK -->
+    <div id="imagesModal" class="modal">
+        <div class="modal-dialog">
+            <div class="modal-head">
+                <h3><i data-lucide="layers"></i> <span>Imágenes y almacenamiento Docker</span></h3>
+                <button class="icon-btn ghost" onclick="closeModal('imagesModal')"><i data-lucide="x"></i></button>
+            </div>
+            <div class="modal-body">
+                <div class="disk-grid" id="dockerDiskSummary"></div>
+                <div class="toolbar" style="margin-bottom:0;">
+                    <div class="search-wrap">
+                        <i data-lucide="search"></i>
+                        <input type="text" class="input-field" id="imageSearchInput" placeholder="Buscar imagen..." oninput="renderImagesList()">
+                    </div>
+                    <div class="toolbar-right">
+                        <button class="btn btn-sm btn-warning" onclick="pruneDockerImages()"><i data-lucide="trash-2"></i> Limpiar imágenes huérfanas</button>
+                        <button class="btn btn-sm btn-warning" onclick="pruneDockerBuilder()"><i data-lucide="eraser"></i> Limpiar build cache</button>
+                    </div>
+                </div>
+                <div id="imagesList">Cargando...</div>
             </div>
         </div>
     </div>
 
-    <div id="logModal" class="modal"><div class="modal-content">
-        <div class="modal-header"><h3 id="logTitle">📋 Logs</h3><span class="close" onclick="closeModal('logModal')">&times;</span></div>
-        <div style="display:flex;gap:0.5rem;margin-bottom:1rem;flex-wrap:wrap;">
-            <button class="btn btn-primary" onclick="downloadLogs()">⬇ Descargar</button>
-            <button class="btn" onclick="loadMoreLogs()" data-i18n="loadMore">+ Cargar más</button>
+    <!-- MODAL: EXEC -->
+    <div id="execModal" class="modal">
+        <div class="modal-dialog md">
+            <div class="modal-head">
+                <h3 id="execTitle"><i data-lucide="terminal"></i> <span>Ejecutar comando</span></h3>
+                <button class="icon-btn ghost" onclick="closeModal('execModal')"><i data-lucide="x"></i></button>
+            </div>
+            <div class="modal-body">
+                <div class="quick-cmds">
+                    <button class="cmd-chip" onclick="setExecCmd('ls -la')">ls -la</button>
+                    <button class="cmd-chip" onclick="setExecCmd('df -h')">df -h</button>
+                    <button class="cmd-chip" onclick="setExecCmd('ps aux')">ps aux</button>
+                    <button class="cmd-chip" onclick="setExecCmd('env')">env</button>
+                    <button class="cmd-chip" onclick="setExecCmd('cat /etc/hosts')">/etc/hosts</button>
+                </div>
+                <div style="display:flex;gap:0.5rem;">
+                    <input type="text" id="execCommand" class="input-field" style="flex:1;font-family:var(--font-mono);" placeholder="Escribe un comando (ej: ls -la)" onkeydown="if(event.key==='Enter')runExec()">
+                    <button class="btn btn-primary" onclick="runExec()"><i data-lucide="play"></i> Ejecutar</button>
+                </div>
+                <div style="display:flex;justify-content:space-between;align-items:center;">
+                    <span id="execMeta" class="badge badge-neutral">Listo</span>
+                    <button class="btn btn-sm" onclick="copyText(document.getElementById('execResult').textContent)"><i data-lucide="copy"></i> Copiar</button>
+                </div>
+                <pre class="console-pre" id="execResult">—</pre>
+            </div>
         </div>
-        <pre id="logContent">Cargando...</pre>
-    </div></div>
-    <div id="detailModal" class="modal"><div class="modal-content">
-        <div class="modal-header"><h3 id="detailTitle">📦 Detalles</h3><span class="close" onclick="closeModal('detailModal')">&times;</span></div>
-        <pre id="detailContent">Cargando...</pre>
-    </div></div>
-    <div id="networkModal" class="modal"><div class="modal-content">
-        <div class="modal-header"><h3 id="networkTitle">🌐 Redes Docker</h3><span class="close" onclick="closeModal('networkModal')">&times;</span></div>
-        <div id="networkList">Cargando...</div>
-    </div></div>
-    <div id="imagesModal" class="modal"><div class="modal-content">
-        <div class="modal-header"><h3>🖼 Imágenes Docker</h3><span class="close" onclick="closeModal('imagesModal')">&times;</span></div>
-        <div id="imagesList">Cargando...</div>
-    </div></div>
-    <div id="execModal" class="modal"><div class="modal-content">
-        <div class="modal-header"><h3 id="execTitle">⌨ Ejecutar comando</h3><span class="close" onclick="closeModal('execModal')">&times;</span></div>
-        <input type="text" id="execCommand" class="search-box" style="width:100%;margin-bottom:0.75rem;" placeholder="comando (ej: ls -la)">
-        <button class="btn btn-primary" style="width:100%;" onclick="runExec()">▶ Ejecutar</button>
-        <pre id="execResult" style="margin-top:1rem;">—</pre>
-    </div></div>
-    <div id="wifiConnectModal" class="modal"><div class="modal-content">
-        <div class="modal-header"><h3 id="wifiConnectTitle">🔑 Conectar a red</h3><span class="close" onclick="closeModal('wifiConnectModal')">&times;</span></div>
-        <input type="text" id="wifiConnectSsid" class="search-box" style="width:100%;margin-bottom:0.75rem;" disabled placeholder="SSID">
-        <input type="password" id="wifiConnectPass" class="search-box" style="width:100%;margin-bottom:0.75rem;" placeholder="🔑 Contraseña">
-        <button class="btn btn-primary" style="width:100%;" onclick="connectWifi()">🔗 Conectar</button>
-    </div></div>
-    <div id="loginModal" class="modal"><div class="modal-content login-modal">
-        <div style="font-size:2.5rem;margin-bottom:0.5rem;">⚡</div>
-        <h3 style="margin-bottom:0.25rem;">ISAALAB Dashboard</h3>
-        <p style="font-size:0.8rem;color:var(--text-muted);margin-bottom:1.25rem;">Inicia sesión para continuar</p>
-        <input type="text" id="loginUser" class="search-box" style="width:100%;margin-bottom:0.75rem;" placeholder="Usuario" autocomplete="username" onkeydown="if(event.key==='Enter')doLogin()">
-        <input type="password" id="loginPass" class="search-box" style="width:100%;margin-bottom:0.75rem;" placeholder="Contraseña" autocomplete="current-password" onkeydown="if(event.key==='Enter')doLogin()">
-        <div id="loginError" style="color:var(--red);font-size:0.8rem;margin-bottom:0.75rem;min-height:1rem;"></div>
-        <button class="btn btn-primary" style="width:100%;" onclick="doLogin()">🔓 Iniciar sesión</button>
-    </div></div>
+    </div>
 
+    <!-- MODAL: WIFI CONNECT -->
+    <div id="wifiConnectModal" class="modal">
+        <div class="modal-dialog sm">
+            <div class="modal-head">
+                <h3 id="wifiConnectTitle"><i data-lucide="wifi"></i> <span>Conectar a red</span></h3>
+                <button class="icon-btn ghost" onclick="closeModal('wifiConnectModal')"><i data-lucide="x"></i></button>
+            </div>
+            <div class="modal-body">
+                <input type="text" id="wifiConnectSsid" class="input-field" disabled placeholder="SSID">
+                <input type="password" id="wifiConnectPass" class="input-field" placeholder="Contraseña Wi-Fi" onkeydown="if(event.key==='Enter')connectWifi()">
+            </div>
+            <div class="modal-foot">
+                <button class="btn" onclick="closeModal('wifiConnectModal')">Cancelar</button>
+                <button class="btn btn-primary" onclick="connectWifi()"><i data-lucide="link"></i> Conectar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL: IN-APP CONFIRM / PROMPT / INFO -->
+    <div id="dialogModal" class="modal">
+        <div class="modal-dialog sm">
+            <div class="modal-head">
+                <h3 id="dialogTitle"><i data-lucide="alert-triangle"></i> <span>Confirmar</span></h3>
+                <button class="icon-btn ghost" onclick="resolveDialog(false)"><i data-lucide="x"></i></button>
+            </div>
+            <div class="modal-body">
+                <div id="dialogMessage" style="font-size:0.86rem;color:var(--text-secondary);white-space:pre-line;"></div>
+                <div id="dialogPromptWrap" style="display:none;">
+                    <input type="text" id="dialogPromptInput" class="input-field" style="width:100%;" onkeydown="if(event.key==='Enter')resolveDialog(true)">
+                </div>
+            </div>
+            <div class="modal-foot" id="dialogFoot">
+                <button class="btn" id="dialogCancelBtn" onclick="resolveDialog(false)">Cancelar</button>
+                <button class="btn btn-primary" id="dialogOkBtn" onclick="resolveDialog(true)">Confirmar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL: LOGIN -->
+    <div id="loginModal" class="modal">
+        <div class="modal-dialog sm">
+            <div class="modal-body" style="padding:1.75rem;">
+                <div class="login-brand">
+                    <div class="brand-mark icon-xl"><i data-lucide="server"></i></div>
+                    <h2 style="font-size:1.25rem;font-weight:800;">ISAALAB Dashboard</h2>
+                    <p style="font-size:0.8rem;color:var(--text-muted);">Inicia sesión con tus credenciales del servidor</p>
+                </div>
+                <input type="text" id="loginUser" class="input-field" placeholder="Usuario" autocomplete="username" onkeydown="if(event.key==='Enter')doLogin()">
+                <div class="pass-wrap">
+                    <input type="password" id="loginPass" class="input-field" placeholder="Contraseña" autocomplete="current-password" onkeydown="if(event.key==='Enter')doLogin()">
+                    <button type="button" class="pass-toggle" onclick="toggleLoginPassword()" title="Mostrar/ocultar">
+                        <i data-lucide="eye" id="loginPassIcon"></i>
+                    </button>
+                </div>
+                <div id="loginError" style="color:var(--red);font-size:0.78rem;min-height:1.1rem;text-align:center;"></div>
+                <button class="btn btn-primary" style="width:100%;padding:0.65rem;" onclick="doLogin()">
+                    <i data-lucide="log-in"></i> Iniciar sesión
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://unpkg.com/lucide@0.468.0/dist/umd/lucide.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
-    <script>
-        const i18n = {
-            es:{cpu:'CPU',ram:'RAM',disk:'DISCO',containers:'🐳 Contenedores',name:'Nombre',image:'Imagen',statusCol:'Estado',ports:'Puertos',actions:'Acciones',loading:'Cargando...',error:'Error',online:'🟢 En línea',offline:'🔴 Fuera de línea',restart:'Reiniciar',start:'Iniciar',stop:'Detener',logs:'Logs',details:'Detalles',loadMore:'+ Cargar más',search:'🔍 Buscar...',confirmRestart:'¿Reiniciar',confirmStart:'¿Iniciar',confirmStop:'¿Detener',logTitle:'📋 Logs',detailTitle:'📦 Detalles',networkTitle:'🌐 Redes Docker',noContainers:'Sin contenedores'},
-            en:{cpu:'CPU',ram:'RAM',disk:'DISK',containers:'🐳 Containers',name:'Name',image:'Image',statusCol:'Status',ports:'Ports',actions:'Actions',loading:'Loading...',error:'Error',online:'🟢 Online',offline:'🔴 Offline',restart:'Restart',start:'Start',stop:'Stop',logs:'Logs',details:'Details',loadMore:'+ Load more',search:'🔍 Search...',confirmRestart:'Restart',confirmStart:'Start',confirmStop:'Stop',logTitle:'📋 Logs',detailTitle:'📦 Details',networkTitle:'🌐 Docker Networks',noContainers:'No containers'}
-        };
-        let currentLang='es',logTail=50,currentLogId=null,cpuChart=null,memChart=null;
-        let containerData=null,execTargetId=null,wifiTargetSsid=null;
-        let authToken=sessionStorage.getItem('dashAuth')||null;
-
-        function t(k){return i18n[currentLang][k]||k}
-
-        async function apiFetch(url,opts){
-            const o=opts?Object.assign({},opts):{};
-            o.headers=Object.assign({},o.headers||{});
-            if(authToken)o.headers['Authorization']='Basic '+authToken;
-            const res=await fetch(url,o);
-            if(res.status===401){
-                authToken=null;
-                sessionStorage.removeItem('dashAuth');
-                document.getElementById('logoutBtn').style.display='none';
-                showLogin('🔒 La sesión expiró, vuelve a iniciar sesión');
-                throw new Error('Unauthorized');
-            }
-            return res;
-        }
-        function showLogin(msg){
-            document.getElementById('loginModal').style.display='block';
-            if(msg)document.getElementById('loginError').textContent=msg;
-            setTimeout(()=>{document.getElementById('loginUser').focus();},50);
-        }
-        async function doLogin(){
-            const u=document.getElementById('loginUser').value.trim();
-            const p=document.getElementById('loginPass').value;
-            document.getElementById('loginError').textContent='';
-            if(!u||!p){document.getElementById('loginError').textContent='Ingresa usuario y contraseña';return;}
-            authToken=btoa(u+':'+p);
-            try{
-                const res=await apiFetch('/api/system');
-                if(!res.ok)throw new Error('HTTP '+res.status);
-                sessionStorage.setItem('dashAuth',authToken);
-                document.getElementById('loginModal').style.display='none';
-                document.getElementById('loginError').textContent='';
-                document.getElementById('loginPass').value='';
-                toast('✅ Sesión iniciada','success');
-                startApp();
-            }catch(e){
-                authToken=null;
-                document.getElementById('loginError').textContent='Credenciales incorrectas';
-            }
-        }
-        function doLogout(){
-            authToken=null;
-            sessionStorage.removeItem('dashAuth');
-            document.getElementById('logoutBtn').style.display='none';
-            document.getElementById('loginUser').value='';
-            document.getElementById('loginPass').value='';
-            document.getElementById('loginError').textContent='';
-            showLogin('Sesión cerrada');
-        }
-        function startApp(){
-            document.getElementById('logoutBtn').style.display='';
-            loadIp();load();loadSystemDetails();
-            if(!window.__appInterval)window.__appInterval=setInterval(load,5000);
-        }
-
-        function toggleLang(){
-            currentLang=currentLang==='es'?'en':'es';
-            document.getElementById('langBtn').textContent=currentLang==='es'?'🇪🇸 ES':'🇬🇧 EN';
-            document.querySelectorAll('[data-i18n]').forEach(el=>{
-                const k=el.dataset.i18n;
-                if(el.tagName==='INPUT'&&el.placeholder)el.placeholder=t(k);
-                else el.textContent=t(k);
-            });
-        }
-        function toggleTheme(){
-            document.body.classList.toggle('light');
-            document.getElementById('themeBtn').textContent=document.body.classList.contains('light')?'☀️':'🌙';
-        }
-        function toast(msg,type){
-            const c=document.getElementById('toastContainer');
-            const el=document.createElement('div');
-            el.className='toast toast-'+type;el.textContent=msg;
-            c.appendChild(el);
-            setTimeout(()=>{el.classList.add('toast-out');setTimeout(()=>el.remove(),300)},3500);
-        }
-        function closeModal(id){document.getElementById(id).style.display='none'}
-        window.onclick=function(e){if(e.target.classList.contains('modal')&&e.target.id!=='loginModal')e.target.style.display='none'}
-
-        function switchTab(id){
-            document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('active',t.dataset.tab===id));
-            document.querySelectorAll('.tab-content').forEach(t=>t.classList.toggle('active',t.id==='tab-'+id));
-            if(id==='procesos')loadProcesses();
-            if(id==='puertos')loadPorts();
-            if(id==='servicios')loadServices();
-            if(id==='wifi'){loadWifiStatus();loadWifiConnections();}
-            if(id==='monitor'){loadPowerStatus();loadKeyboardStatus();loadAptStatus();}
-        }
-
-        function setGauge(circleId,textId,percent,color){
-            const circle=document.getElementById(circleId);
-            document.getElementById(textId).textContent=percent.toFixed(1)+'%';
-            circle.style.strokeDashoffset=301.6-(percent/100)*301.6;
-            circle.style.stroke=color;
-        }
-
-        async function loadSystem(){
-            try{
-                const res=await apiFetch('/api/system');
-                if(!res.ok)throw new Error('HTTP '+res.status);
-                const info=await res.json();
-                if(info.error)throw new Error(info.error);
-                const cpu=info.cpuPercent,mem=info.memoryPercent,disk=info.diskPercent;
-                setGauge('cpuCircle','cpuText',cpu,cpu>80?'#f87171':cpu>50?'#facc15':'#38bdf8');
-                setGauge('memCircle','memText',mem,mem>80?'#f87171':mem>50?'#facc15':'#4ade80');
-                setGauge('diskCircle','diskText',disk,disk>80?'#f87171':disk>50?'#facc15':'#a78bfa');
-                document.getElementById('uptimeText').textContent=info.uptime.split(' ')[0]+(info.uptime.includes('hour')||info.uptime.includes('hora')?'h':'d');
-                const dUsed=(info.diskUsed/1073741824).toFixed(1),dTotal=(info.diskTotal/1073741824).toFixed(1);
-                document.getElementById('cpuDetail').textContent=cpu.toFixed(1)+'%';
-                document.getElementById('memDetail').textContent=(info.memoryUsed/1073741824).toFixed(1)+'G / '+(info.memoryTotal/1073741824).toFixed(1)+'G';
-                document.getElementById('diskDetail').textContent=dUsed+'G / '+dTotal+'G';
-                document.getElementById('uptimeDetail').textContent=info.uptime;
-                document.getElementById('serverStatus').innerHTML=t('online');
-                if(cpuChart)updateChart(cpuChart,cpu);
-                if(memChart)updateChart(memChart,mem);
-            }catch(e){document.getElementById('serverStatus').innerHTML=t('offline')}
-        }
-
-        async function loadIp(){
-            try{
-                const res=await apiFetch('/api/system/ip');
-                if(!res.ok)return;
-                const data=await res.json();
-                const local=(data.local&&data.local!=='unknown')?data.local:(data.hostname||window.location.hostname);
-                const ip=local+(window.location.port?':'+window.location.port:'');
-                document.getElementById('serverIp').textContent=data.hostname?(data.hostname+' · '+ip):ip;
-                const ts=(data.tailscale||'').split('\n').filter(l=>l&&!l.startsWith('fe80:')).join(' ');
-                if(ts)document.getElementById('tailscaleIp').textContent='🌐 TS: '+ts;
-            }catch(e){}
-        }
-
-        async function loadSystemDetails(){
-            try{
-                const res=await apiFetch('/api/system/details');
-                if(!res.ok)return;
-                const d=await res.json();
-                const chips=[
-                    ['🖥',d.hostname],['🐧',d.os],['🧠',d.cpuModel],
-                    ['⚙',d.cpuCores+' núcleos'],['💾',d.kernel],['📈',d.load]
-                ];
-                document.getElementById('systemDetails').innerHTML=chips.map(([i,v])=>
-                    '<span class="detail-chip">'+i+' <strong>'+(v||'—')+'</strong></span>').join('');
-            }catch(e){}
-        }
-
-        function initCharts(){
-            const opts={responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{display:false},y:{display:false,min:0,max:100}}};
-            const cc=document.getElementById('cpuChart'),mc=document.getElementById('memChart');
-            if(cc)new Chart(cc,{type:'line',data:{labels:[],datasets:[{data:[],borderColor:'#38bdf8',borderWidth:2,fill:false,pointRadius:0,tension:0.3}]},options:opts});
-            if(mc)new Chart(mc,{type:'line',data:{labels:[],datasets:[{data:[],borderColor:'#4ade80',borderWidth:2,fill:false,pointRadius:0,tension:0.3}]},options:opts});
-        }
-
-        function updateChart(chart,val){
-            if(!chart)return;
-            const d=chart.data.datasets[0].data;
-            d.push(val);if(d.length>20)d.shift();
-            chart.data.labels=d.map((_,i)=>i);
-            chart.update();
-        }
-
-        // ---------- Contenedores agrupados ----------
-        async function loadContainers(){
-            try{
-                const res=await apiFetch('/api/docker/containers/grouped');
-                if(!res.ok)throw new Error('HTTP '+res.status);
-                containerData=await res.json();
-                renderContainers();
-            }catch(e){document.getElementById('containers').innerHTML='<tr><td colspan="8" class="error">'+t('error')+'</td></tr>'}
-        }
-
-        function getCollapsedGroups(){
-            const set=new Set();
-            document.querySelectorAll('#containers tr.group-header.collapsed').forEach(h=>set.add(h.dataset.group));
-            return set;
-        }
-        function applyCollapsed(set){
-            set.forEach(key=>{
-                const h=document.querySelector('#containers tr.group-header[data-group="'+key+'"]');
-                if(h){h.classList.add('collapsed');h.querySelector('.group-toggle').textContent='▸';}
-            });
-            document.querySelectorAll('#containers tr.group-container').forEach(r=>{
-                const h=document.querySelector('#containers tr.group-header[data-group="'+r.dataset.group+'"]');
-                if(h&&h.classList.contains('collapsed'))r.style.display='none';
-            });
-        }
-
-        function renderContainers(){
-            const tbody=document.getElementById('containers');
-            const data=containerData;
-            if(!data||data.total===0){tbody.innerHTML='<tr><td colspan="8" class="loading">'+t('noContainers')+'</td></tr>';return;}
-            const collapsed=getCollapsedGroups();
-            let html='';
-            html+='<tr class="summary-row"><td colspan="8">🐳 <strong>'+data.total+'</strong> contenedores · 🟢 <strong>'+data.running+'</strong> en ejecución · 🔴 <strong>'+data.stopped+'</strong> detenidos</td></tr>';
-            data.groups.forEach(g=>{
-                html+=groupHeaderRow(g,g.project);
-                g.containers.forEach(c=>html+=containerRow(c,g.project));
-            });
-            if(data.standalone&&data.standalone.length){
-                const sum={
-                    total:data.standalone.length,
-                    running:data.standalone.filter(c=>c.state==='running').length,
-                    exited:data.standalone.filter(c=>c.state==='exited').length,
-                    paused:data.standalone.filter(c=>c.state==='paused').length
-                };
-                html+=groupHeaderRow({project:'__standalone__',summary:sum},'📦 Individuales');
-                data.standalone.forEach(c=>html+=containerRow(c,'__standalone__'));
-            }
-            tbody.innerHTML=html;
-            applyCollapsed(collapsed);
-            filterContainers();
-        }
-
-        function groupHeaderRow(g,displayName){
-            const key=g.project,name=displayName||g.project,sum=g.summary;
-            return '<tr class="group-header" data-group="'+key+'" onclick="toggleGroup(this)">'+
-                '<td colspan="8">'+
-                '<span class="group-toggle">▾</span> <strong>'+name+'</strong> '+
-                '<span class="badge badge-up" style="margin-left:0.4rem;">🟢 '+sum.running+'/'+sum.total+'</span>'+
-                (sum.paused>0?' <span class="badge badge-paused">🟡 '+sum.paused+'</span>':'')+
-                (sum.exited>0?' <span class="badge badge-exited">🔴 '+sum.exited+'</span>':'')+
-                '<span class="action-group" style="float:right;">'+
-                '<button class="action-btn start" title="Iniciar grupo" onclick="event.stopPropagation();execGroup(\'start\',\''+key+'\')">▶ Grupo</button>'+
-                '<button class="action-btn stop" title="Detener grupo" onclick="event.stopPropagation();execGroup(\'stop\',\''+key+'\')">⏹ Grupo</button>'+
-                '<button class="action-btn restart" title="Reiniciar grupo" onclick="event.stopPropagation();execGroup(\'restart\',\''+key+'\')">🔄 Grupo</button>'+
-                '</span></td></tr>';
-        }
-
-        function containerRow(c,groupKey){
-            const isUp=c.state==='running',isPaused=c.state==='paused';
-            const bc=isUp?'badge-up':isPaused?'badge-paused':'badge-exited';
-            const icon=isUp?'🟢':isPaused?'🟡':'🔴';
-            const sc=isUp?'status-up':isPaused?'status-paused':'status-exited';
-            return '<tr data-name="'+c.name.toLowerCase()+'" data-group="'+groupKey+'" class="group-container">'+
-                '<td><span class="badge '+bc+'">'+icon+'</span></td>'+
-                '<td><strong>'+c.name+'</strong></td>'+
-                '<td style="color:var(--text-muted)">'+c.image+'</td>'+
-                '<td class="'+sc+'">'+c.status+'</td>'+
-                '<td style="color:var(--text-muted);font-size:0.8rem;">'+(c.ports||'—')+'</td>'+
-                '<td id="cpu-'+c.name+'" style="font-family:monospace">-</td>'+
-                '<td id="mem-'+c.name+'" style="font-family:monospace">-</td>'+
-                '<td><div class="action-group">'+
-                    '<button class="action-btn logs" onclick="showLogs(\''+c.name+'\')" title="Logs">📋</button>'+
-                    '<button class="action-btn details" onclick="showDetails(\''+c.name+'\')" title="Detalles">🔍</button>'+
-                    '<button class="action-btn" style="background:rgba(96,165,250,0.2);color:#60a5fa;" onclick="showExec(\''+c.name+'\')" title="Ejecutar comando">⌨</button>'+
-                    (c.state!=='running'?'<button class="action-btn start" onclick="execAction(\'start\',\''+c.name+'\')" title="Iniciar">▶</button>':'')+
-                    (c.state==='paused'?'<button class="action-btn start" onclick="execAction(\'unpause\',\''+c.name+'\')" title="Reanudar">⏯</button>':'')+
-                    (isUp?'<button class="action-btn" style="background:rgba(250,204,21,0.2);color:#facc15;" onclick="execAction(\'pause\',\''+c.name+'\')" title="Pausar">⏸</button>':'')+
-                    '<button class="action-btn stop" onclick="execAction(\'stop\',\''+c.name+'\')" title="Detener">⏹</button>'+
-                    '<button class="action-btn restart" onclick="execAction(\'restart\',\''+c.name+'\')" title="Reiniciar">🔄</button>'+
-                    '<button class="action-btn danger" onclick="removeContainer(\''+c.name+'\')" title="Eliminar">🗑</button>'+
-                '</div></td></tr>';
-        }
-
-        function toggleGroup(header){
-            const key=header.dataset.group;
-            header.classList.toggle('collapsed');
-            const t=header.querySelector('.group-toggle');
-            t.textContent=header.classList.contains('collapsed')?'▸':'▾';
-            document.querySelectorAll('#containers tr.group-container[data-group="'+key+'"]').forEach(r=>{
-                r.style.display=header.classList.contains('collapsed')?'none':'';
-            });
-        }
-
-        function execGroup(action,key){
-            let ids;
-            if(key==='__standalone__')ids=containerData.standalone.map(c=>c.name);
-            else{
-                const g=containerData.groups.find(g=>g.project===key);
-                if(!g)return;
-                ids=g.containers.map(c=>c.name);
-            }
-            if(!ids.length){toast('Sin contenedores','info');return;}
-            const label={start:'iniciar',stop:'detener',restart:'reiniciar'}[action];
-            if(!confirm('⚠️ ¿'+label.toUpperCase()+' todos los contenedores del grupo "'+key+'"? ('+ids.length+')'))return;
-            apiFetch('/api/docker/batch',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action,ids})})
-                .then(r=>r.json()).then(d=>{
-                    if(d.status==='ok'){toast('✅ Grupo "'+key+'" '+label+'do','success');loadContainers();}
-                    else toast('❌ '+(d.error||d.output||'Error'),'error');
-                }).catch(()=>toast('❌ Error','error'));
-        }
-
-        async function pruneContainers(){
-            if(!confirm('⚠️ ¿Eliminar todos los contenedores detenidos? (docker container prune)'))return;
-            try{
-                const res=await apiFetch('/api/docker/prune',{method:'POST'});
-                const d=await res.json();
-                toast('🧹 '+(d.output||'Limpieza completada'),'info');
-                loadContainers();
-            }catch(e){toast('❌ Error','error')}
-        }
-
-        async function loadStats(){
-            try{
-                const res=await apiFetch('/api/docker/stats');
-                if(!res.ok)return;
-                (await res.json()).forEach(s=>{
-                    ['cpu','mem'].forEach(k=>{
-                        const el=document.getElementById(k+'-'+s.name);
-                        if(el)el.textContent=s[k];
-                    });
-                });
-            }catch(e){}
-        }
-
-        function filterContainers(){
-            const q=document.getElementById('searchInput').value.toLowerCase();
-            if(q){
-                document.querySelectorAll('#containers tr.group-header').forEach(h=>{
-                    h.classList.remove('collapsed');
-                    h.querySelector('.group-toggle').textContent='▾';
-                });
-            }
-            document.querySelectorAll('#containers tr.group-container').forEach(tr=>{
-                const match=(tr.dataset.name||'').includes(q);
-                const header=document.querySelector('#containers tr.group-header[data-group="'+tr.dataset.group+'"]');
-                const collapsed=header&&header.classList.contains('collapsed');
-                tr.style.display=(match&&!collapsed)?'':'none';
-            });
-        }
-
-        async function execAction(action,id){
-            const msgs={restart:t('confirmRestart'),start:t('confirmStart'),stop:t('confirmStop'),pause:'¿Pausar',unpause:'¿Reanudar'};
-            if(!confirm(msgs[action]+' '+id+'?'))return;
-            try{
-                const res=await apiFetch('/api/docker/'+action+'/'+id,{method:'POST'});
-                const data=await res.json();
-                if(data.status==='ok'){toast('✅ '+action+' '+id,'success');loadContainers();loadStats();}
-                else toast('❌ '+(data.error||'falló'),'error');
-            }catch(e){toast('❌ Error','error')}
-        }
-
-        async function removeContainer(id){
-            if(!confirm('⚠️ ¿Eliminar el contenedor "'+id+'"? (recomendado detenerlo antes)'))return;
-            const force=confirm('¿Forzar eliminación aunque esté en ejecución?');
-            try{
-                const res=await apiFetch('/api/docker/remove/'+id+'?force='+force,{method:'POST'});
-                const d=await res.json();
-                if(d.status==='ok'){toast('🗑 Contenedor '+id+' eliminado','success');loadContainers();}
-                else toast('❌ '+(d.error||'Error'),'error');
-            }catch(e){toast('❌ Error','error')}
-        }
-
-        function showExec(id){
-            execTargetId=id;
-            document.getElementById('execTitle').textContent='⌨ Ejecutar en '+id;
-            document.getElementById('execCommand').value='';
-            document.getElementById('execResult').textContent='—';
-            document.getElementById('execModal').style.display='block';
-        }
-        async function runExec(){
-            const command=document.getElementById('execCommand').value;
-            if(!command)return;
-            document.getElementById('execResult').textContent='Ejecutando...';
-            try{
-                const res=await apiFetch('/api/docker/exec/'+execTargetId,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({command})});
-                const d=await res.json();
-                document.getElementById('execResult').textContent=d.output||d.error||JSON.stringify(d,null,2);
-            }catch(e){document.getElementById('execResult').textContent='Error'}
-        }
-
-        async function showLogs(id){
-            currentLogId=id;logTail=50;
-            document.getElementById('logModal').style.display='block';
-            document.getElementById('logTitle').textContent='📋 Logs - '+id;
-            document.getElementById('logContent').textContent=t('loading');
-            await fetchLogs(id,logTail);
-        }
-        async function fetchLogs(id,tail){
-            try{
-                const res=await apiFetch('/api/docker/logs/'+id+'?tail='+tail);
-                if(!res.ok)throw new Error('HTTP '+res.status);
-                document.getElementById('logContent').textContent=(await res.json()).join('\n');
-            }catch(e){document.getElementById('logContent').textContent='Error'}
-        }
-        function loadMoreLogs(){if(currentLogId){logTail+=100;fetchLogs(currentLogId,logTail)}}
-        function downloadLogs(){
-            const b=new Blob([document.getElementById('logContent').textContent],{type:'text/plain'});
-            const a=document.createElement('a');a.href=URL.createObjectURL(b);
-            a.download=(currentLogId||'container')+'-logs.txt';a.click();URL.revokeObjectURL(a.href);
-            toast('⬇ Descargado','success');
-        }
-
-        async function showDetails(id){
-            document.getElementById('detailModal').style.display='block';
-            document.getElementById('detailTitle').textContent='📦 '+id;
-            document.getElementById('detailContent').textContent=t('loading');
-            try{
-                const res=await apiFetch('/api/docker/inspect/'+id);
-                if(!res.ok)throw new Error('HTTP '+res.status);
-                document.getElementById('detailContent').textContent=JSON.stringify(await res.json(),null,2);
-            }catch(e){document.getElementById('detailContent').textContent='Error'}
-        }
-
-        async function showNetworks(){
-            document.getElementById('networkModal').style.display='block';
-            document.getElementById('networkTitle').textContent='🌐 Redes Docker';
-            document.getElementById('networkList').innerHTML='<div class="loading">Cargando...</div>';
-            try{
-                const res=await apiFetch('/api/docker/networks');
-                if(!res.ok)throw new Error('HTTP '+res.status);
-                const networks=await res.json();
-                let html='';
-                for(const net of networks){
-                    const nr=await apiFetch('/api/docker/networks/'+net.id);
-                    const nd=await nr.json();
-                    const ct=nd.Containers||{};
-                    html+='<div class="monitor-card" style="text-align:left;margin-bottom:0.75rem;">'+
-                        '<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.5rem;">'+
-                            '<div><strong>'+net.name+'</strong> <span style="color:var(--text-muted);font-size:0.8rem;">('+net.driver+')</span></div>'+
-                            '<span class="badge badge-up">'+Object.keys(ct).length+'</span>'+
-                        '</div>'+
-                        '<div style="font-size:0.8rem;color:var(--text-muted);margin-top:0.4rem;">'+
-                            (Object.values(ct).map(c=>c.Name).join(', ')||'—')+
-                        '</div></div>';
-                }
-                document.getElementById('networkList').innerHTML=html||'<div class="loading">Sin redes</div>';
-            }catch(e){document.getElementById('networkList').innerHTML='<div class="error">Error</div>'}
-        }
-
-        async function showImages(){
-            document.getElementById('imagesModal').style.display='block';
-            document.getElementById('imagesList').innerHTML='<div class="loading">Cargando...</div>';
-            try{
-                const res=await apiFetch('/api/docker/images');
-                if(!res.ok)throw new Error('HTTP '+res.status);
-                const imgs=await res.json();
-                document.getElementById('imagesList').innerHTML=imgs.map(i=>
-                    '<div class="monitor-card" style="text-align:left;margin-bottom:0.5rem;padding:0.75rem 1rem;">'+
-                    '<strong>'+i.repository+':'+i.tag+'</strong> <span class="text-mono" style="color:var(--text-muted);font-size:0.75rem;">'+i.id+'</span>'+
-                    '<span style="float:right;color:var(--text-muted);">'+i.size+'</span></div>').join('')
-                    ||'<div class="loading">Sin imágenes</div>';
-            }catch(e){document.getElementById('imagesList').innerHTML='<div class="error">Error</div>'}
-        }
-
-        // ---------- Monitor / Potencia ----------
-        async function monitorOn(){
-            try{
-                const res=await apiFetch('/api/system/monitor/on',{method:'POST'});
-                const data=await res.json();
-                toast('🖥 Monitor encendido (vbetool dpms on)','success');
-                loadMonitorStatus();
-            }catch(e){toast('❌ Error','error')}
-        }
-        async function monitorOff(){
-            try{
-                const res=await apiFetch('/api/system/monitor/off',{method:'POST'});
-                const data=await res.json();
-                toast('🖥 Monitor apagado (vbetool dpms off)','info');
-                loadMonitorStatus();
-            }catch(e){toast('❌ Error','error')}
-        }
-        async function powerAction(action){
-            const labels={reboot:'REINICIAR',shutdown:'APAGAR'};
-            if(!confirm('⚠️ ¿Estás seguro de '+labels[action]+' el servidor AHORA?'))return;
-            try{
-                const res=await apiFetch('/api/system/power/'+action,{method:'POST'});
-                const data=await res.json();
-                document.getElementById('powerLog').textContent=JSON.stringify(data,null,2);
-                toast('🔧 Comando ejecutado','info');
-            }catch(e){toast('❌ Error','error')}
-        }
-        async function schedulePower(mode){
-            const minutes=parseInt(document.getElementById('powerMinutes').value)||1;
-            const labels={reboot:'REINICIO',shutdown:'APAGADO'};
-            if(!confirm('⚠️ ¿Programar '+labels[mode]+' del servidor en '+minutes+' min?'))return;
-            try{
-                const res=await apiFetch('/api/system/power/'+mode+'/schedule?minutes='+minutes,{method:'POST'});
-                const d=await res.json();
-                document.getElementById('powerLog').textContent=JSON.stringify(d,null,2);
-                if(d.status==='ok'){toast('⏱ '+labels[mode]+' programado en '+minutes+' min','info');loadPowerStatus();}
-                else toast('❌ '+(d.output||'Error'),'error');
-            }catch(e){toast('❌ Error','error')}
-        }
-        async function cancelPower(){
-            if(!confirm('⚠️ ¿Cancelar el apagado/reinicio programado?'))return;
-            try{
-                const res=await apiFetch('/api/system/power/cancel',{method:'POST'});
-                const d=await res.json();
-                document.getElementById('powerLog').textContent=JSON.stringify(d,null,2);
-                toast('✖ Programación cancelada','info');
-                loadPowerStatus();
-            }catch(e){toast('❌ Error','error')}
-        }
-        async function loadPowerStatus(){
-            try{
-                const res=await apiFetch('/api/system/power/status');
-                const d=await res.json();
-                const el=document.getElementById('powerScheduleStatus');
-                if(d.scheduled){
-                    const when=new Date(d.when).toLocaleString();
-                    const mins=d.timestamp?Math.max(0,Math.round((d.timestamp-Date.now())/60000)):'?';
-                    el.innerHTML='⏳ <span style="color:var(--yellow);font-weight:600;">Programado</span> para <strong>'+when+'</strong> · Modo: '+(d.mode||'—')+' · faltan <strong>'+mins+' min</strong>'+
-                        '<br><button class="action-btn danger" onclick="cancelPower()" style="margin-top:0.5rem;">✖ Cancelar programación</button>';
-                } else {
-                    el.innerHTML='Sin programación activa';
-                }
-            }catch(e){document.getElementById('powerScheduleStatus').textContent='Error al consultar estado'}
-            loadMonitorStatus();
-        }
-        async function loadMonitorStatus(){
-            try{
-                const res=await apiFetch('/api/system/monitor/status');
-                const d=await res.json();
-                const el=document.getElementById('monitorStatus');
-                const icons={encendido:'🟢',apagado:'🔴',dormido:'🌙',desconocido:'⚪'};
-                const icon=icons[d.screen]||'⚪';
-                let txt='Estado: '+icon+' '+d.screen.charAt(0).toUpperCase()+d.screen.slice(1);
-                if(d.backlight!==undefined && d.max_brightness){txt+=' · Brillo '+d.backlight+'/'+d.max_brightness;}
-                txt+=' <a href="javascript:void(0)" class="info-link" onclick="monitorInfo()" title="Ver detalle">ℹ️</a>';
-                el.innerHTML=txt;
-                window._monitorInfo=d;
-            }catch(e){document.getElementById('monitorStatus').textContent='Estado: —'}
-        }
-        function monitorInfo(){
-            const d=window._monitorInfo;
-            if(!d){toast('ℹ️ Sin datos de monitor','info');return;}
-            const session=d.graphical_session&&d.graphical_session!=='none'
-                ?'Sesión gráfica activa: <strong>'+d.graphical_session+'</strong>'
-                :'Sin sesión gráfica (headless) — la pantalla usa consola de texto';
-            alert('🖥 Estado del Monitor\n\n'
-                +'Pantalla: <b>'+d.screen+'</b>\n'.replace('<b>','').replace('</b>','')
-                +'Conectadas: '+(d.connected||'ninguna')+'\n'
-                +'Brillo: '+d.backlight+'/'+d.max_brightness+'\n'
-                +'vbetool: '+(d.has_vbetool?'disponible':'no disponible')+'\n'
-                +'Sesión: '+session.replace(/<[^>]+>/g,'')+'\n\n'
-                +'ℹ️ Nota:\n'+(d.note||''));
-        }
-        function cardInfo(card){
-            const INFO={
-                monitor:'🖥 MONITOR\n\n'
-                    +'• 🔛 Encender: ejecuta "vbetool dpms on" — despierta el monitor (solo tiene efecto con sesión gráfica activa).\n'
-                    +'• 🔴 Apagar: ejecuta "vbetool dpms off" — pone el monitor en reposo.\n'
-                    +'• En este servidor (headless, sin escritorio) estos comandos tienen efecto limitado; el estado se estima por backlight y sesión gráfica.',
-                schedule:'⏱ APAGADO / REINICIO PROGRAMADO\n\n'
-                    +'• Elige minutos y programa un reinicio o apagado automático del servidor.\n'
-                    +'• Usa el comando systemd "shutdown -r/+h +N".\n'
-                    +'• Puedes cancelarlo antes de que ocurra con "✖ Cancelar programación".',
-                inmediate:'⚡ ACCIONES INMEDIATAS\n\n'
-                    +'• 🔄 Reiniciar ahora: reinicia el servidor al instante (shutdown -r now).\n'
-                    +'• ⏻ Apagar ahora: apaga el servidor al instante (poweroff).\n'
-                    +'⚠️ ¡Estas acciones cierran TODO y pueden dejar el panel sin conexión por unos minutos!',
-                keyboard:'⌨️ TECLADO\n\n'
-                    +'• 🔒 Desactivar: bloquea el teclado físico del servidor (atributo "inhibited" del kernel).\n'
-                    +'• 🔓 Activar: lo desbloquea.\n'
-                    +'• Útil si no quieres que nadie toque teclas en el servidor.\n'
-                    +'• El estado se conserva hasta reiniciar el servidor.',
-                apt:'🧹 ACTUALIZAR SISTEMA\n\n'
-                    +'• 🔄 Actualizar lista: ejecuta "apt-get update" — solo descarga el índice de paquetes (inofensivo).\n'
-                    +'• ⬆️ Actualizar sistema: ejecuta "apt-get upgrade -y --no-install-recommends". Actualiza TODOS los paquetes del host EXCEPTO Docker, Tailscale, cloudflared y el kernel.\n'
-                    +'• Requiere escribir "CONFIRMAR" y puede tardar varios minutos.'
-            };
-            alert(INFO[card]||'Sin info');
-        }
-        async function loadKeyboardStatus(){
-            try{
-                const res=await apiFetch('/api/system/keyboard/status');
-                const d=await res.json();
-                document.getElementById('keyboardStatus').textContent='Estado: '+(d.enabled?'🔓 Activo':'🔒 Desactivado');
-            }catch(e){document.getElementById('keyboardStatus').textContent='Estado: —'}
-        }
-        async function keyboardOff(){
-            if(!confirm('⚠️ ¿Desactivar el teclado del servidor? Podrás reactivarlo desde este panel o por SSH.'))return;
-            try{
-                const res=await apiFetch('/api/system/keyboard/off',{method:'POST'});
-                const d=await res.json();
-                if(d.status==='ok'){toast('⌨️ Teclado desactivado','info');loadKeyboardStatus();}
-                else toast('❌ '+(d.output||'No se pudo desactivar'),'error');
-            }catch(e){toast('❌ Error','error')}
-        }
-        async function keyboardOn(){
-            if(!confirm('¿Activar el teclado del servidor?'))return;
-            try{
-                const res=await apiFetch('/api/system/keyboard/on',{method:'POST'});
-                const d=await res.json();
-                if(d.status==='ok'){toast('⌨️ Teclado activado','success');loadKeyboardStatus();}
-                else toast('❌ '+(d.output||'No se pudo activar'),'error');
-            }catch(e){toast('❌ Error','error')}
-        }
-        let aptTimer=null;
-        async function loadAptStatus(){
-            try{
-                const res=await apiFetch('/api/system/apt/status');
-                const d=await res.json();
-                const el=document.getElementById('aptStatus');
-                if(d.running){
-                    el.innerHTML='⏳ <span style="color:var(--yellow);font-weight:600;">Actualizando...</span>';
-                    document.getElementById('aptLog').textContent=(d.log||'—');
-                    if(!aptTimer)aptTimer=setInterval(loadAptStatus,4000);
-                }else{
-                    el.innerHTML='🟢 Al día · <strong>'+d.pending+'</strong> actualizaciones pendientes';
-                    document.getElementById('aptLog').textContent=(d.log||'—');
-                    if(aptTimer){clearInterval(aptTimer);aptTimer=null;}
-                }
-            }catch(e){document.getElementById('aptStatus').textContent='Error al consultar actualizaciones'}
-        }
-        async function aptUpdate(){
-            if(!confirm('¿Actualizar la lista de paquetes? (apt update)'))return;
-            try{
-                const res=await apiFetch('/api/system/apt/update',{method:'POST'});
-                const d=await res.json();
-                document.getElementById('aptStatus').innerHTML='⏳ <span style="color:var(--yellow);font-weight:600;">Actualizando lista...</span>';
-                toast('🔄 Actualizando lista de paquetes','info');
-                loadAptStatus();
-            }catch(e){toast('❌ Error','error')}
-        }
-        async function aptUpgrade(){
-            const typed=prompt('⚠️ ACTUALIZAR EL SISTEMA DEL SERVIDOR\n\nEste comando actualiza TODOS los paquetes del host, '+
-                'EXCEPTO Docker, Tailscale, cloudflared y el kernel.\n\n'+
-                'Escribe CONFIRMAR para continuar:','');
-            if(typed!=='CONFIRMAR'){toast('❌ Actualización cancelada','error');return;}
-            try{
-                const res=await apiFetch('/api/system/apt/upgrade',{method:'POST'});
-                const d=await res.json();
-                document.getElementById('aptStatus').innerHTML='⏳ <span style="color:var(--yellow);font-weight:600;">Actualizando sistema...</span>';
-                toast('⬆️ Actualizando sistema','info');
-                loadAptStatus();
-            }catch(e){toast('❌ Error','error')}
-        }
-
-        // ---------- WiFi ----------
-        function signalBars(signal){
-            const p=parseInt(signal)||0;
-            const n=p>75?4:p>50?3:p>25?2:1;
-            return '▂▂▂▂'.slice(0,n)+'▁▁▁▁'.slice(0,4-n);
-        }
-        async function loadWifiStatus(){
-            try{
-                const res=await apiFetch('/api/wifi/status');
-                if(!res.ok)throw new Error('HTTP '+res.status);
-                const s=await res.json();
-                document.getElementById('wifiEnabled').checked=!!s.enabled;
-                document.getElementById('wifiStatusDetail').textContent='Estado: '+(s.enabled?'🟢 Activa':'🔴 Desactivada')+' · Dispositivo: '+(s.device||'—');
-                document.getElementById('wifiConnected').innerHTML=s.connected
-                    ?'Conectado a: <strong style="color:var(--green);">'+s.ssid+'</strong>'
-                    :'No conectado a ninguna red';
-            }catch(e){
-                document.getElementById('wifiStatusDetail').textContent='Error al detectar la tarjeta WiFi';
-            }
-        }
-        async function toggleWifi(on){
-            try{
-                const res=await apiFetch('/api/wifi/'+(on?'enable':'disable'),{method:'POST'});
-                const d=await res.json();
-                if(d.status==='ok'){toast(on?'📶 Tarjeta WiFi activada':'📶 Tarjeta WiFi desactivada',on?'success':'info');}
-                else toast('❌ '+(d.output||'Error'),'error');
-                loadWifiStatus();
-            }catch(e){toast('❌ Error','error');loadWifiStatus();}
-        }
-        async function scanWifi(){
-            const body=document.getElementById('wifiNetworks');
-            body.innerHTML='<tr><td colspan="5" class="loading">📡 Escaneando redes...</td></tr>';
-            try{
-                const res=await apiFetch('/api/wifi/scan');
-                if(!res.ok)throw new Error('HTTP '+res.status);
-                const nets=await res.json();
-                body.innerHTML='';
-                if(!nets.length){body.innerHTML='<tr><td colspan="5" class="loading">Sin redes encontradas</td></tr>';return;}
-                nets.forEach(n=>{
-                    const safe=n.ssid.replace(/'/g,"\\'");
-                    body.innerHTML+='<tr>'+
-                        '<td class="text-mono" title="Señal '+n.signal+'%">'+signalBars(n.signal)+' <span style="color:var(--text-muted);font-size:0.7rem;">'+n.signal+'%</span></td>'+
-                        '<td><strong>'+n.ssid+'</strong>'+(n.connected?' <span class="badge badge-up">Conectado</span>':'')+'</td>'+
-                        '<td>'+(n.security==='Abierta'?'<span class="badge badge-up">Abierta</span>':'<span class="badge badge-paused">🔒 '+n.security+'</span>')+'</td>'+
-                        '<td class="text-mono">CH '+n.channel+' · '+(n.freq>=5000?'5GHz':'2.4GHz')+'</td>'+
-                        '<td><button class="action-btn start" onclick="openConnectModal(\''+safe+'\',\''+n.security+'\')">🔗 Conectar</button></td>'+
-                    '</tr>';
-                });
-            }catch(e){body.innerHTML='<tr><td colspan="5" class="error">Error al escanear redes</td></tr>'}
-        }
-        function openConnectModal(ssid,security){
-            wifiTargetSsid=ssid;
-            document.getElementById('wifiConnectSsid').value=ssid;
-            document.getElementById('wifiConnectPass').value='';
-            document.getElementById('wifiConnectPass').disabled=(security==='Abierta');
-            document.getElementById('wifiConnectTitle').textContent='🔑 Conectar a "'+ssid+'"'+(security==='Abierta'?' (red abierta)':'');
-            document.getElementById('wifiConnectModal').style.display='block';
-        }
-        async function connectWifi(){
-            const ssid=wifiTargetSsid;
-            if(!ssid)return;
-            const password=document.getElementById('wifiConnectPass').value;
-            try{
-                const res=await apiFetch('/api/wifi/connect',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({ssid,password})});
-                const d=await res.json();
-                if(d.status==='ok'){toast('✅ Conectado a "'+ssid+'"','success');closeModal('wifiConnectModal');loadWifiStatus();}
-                else toast('❌ '+(d.output||'No se pudo conectar'),'error');
-            }catch(e){toast('❌ Error','error')}
-        }
-        async function disconnectWifi(){
-            if(!confirm('¿Desconectar la red WiFi actual?'))return;
-            try{
-                const res=await apiFetch('/api/wifi/disconnect',{method:'POST'});
-                const d=await res.json();
-                if(d.status==='ok'){toast('✖ Desconectado','info');loadWifiStatus();}
-                else toast('❌ '+(d.output||'Error'),'error');
-            }catch(e){toast('❌ Error','error')}
-        }
-        async function loadWifiConnections(){
-            const body=document.getElementById('wifiSaved');
-            body.innerHTML='<tr><td colspan="5" class="loading">Cargando...</td></tr>';
-            try{
-                const res=await apiFetch('/api/wifi/connections');
-                if(!res.ok)throw new Error('HTTP '+res.status);
-                const cons=await res.json();
-                body.innerHTML='';
-                if(!cons.length){body.innerHTML='<tr><td colspan="5" class="loading">No hay redes guardadas</td></tr>';return;}
-                cons.forEach(c=>{
-                    const safe=c.name.replace(/'/g,"\\'");
-                    body.innerHTML+='<tr>'+
-                        '<td>'+c.name+'</td>'+
-                        '<td class="text-mono">'+(c.id||'—')+'</td>'+
-                        '<td class="text-mono">'+(c.flags||'—')+'</td>'+
-                        '<td><span class="badge badge-up">Guardada</span></td>'+
-                        '<td><button class="action-btn danger" onclick="forgetWifi(\''+safe+'\')" title="Olvidar red">🗑</button></td>'+
-                    '</tr>';
-                });
-            }catch(e){body.innerHTML='<tr><td colspan="5" class="error">Error</td></tr>'}
-        }
-        async function forgetWifi(name){
-            if(!confirm('¿Olvidar la red "'+name+'"?'))return;
-            try{
-                const res=await apiFetch('/api/wifi/forget/'+encodeURIComponent(name),{method:'POST'});
-                const d=await res.json();
-                if(d.status==='ok'){toast('🗑 Red olvidada: '+name,'success');loadWifiConnections();}
-                else toast('❌ '+(d.output||'Error'),'error');
-            }catch(e){toast('❌ Error','error')}
-        }
-
-        // ---------- Procesos / Puertos / Servicios ----------
-        async function loadProcesses(){
-            const body=document.getElementById('procesosBody');
-            body.innerHTML='<tr><td colspan="6" class="loading">Cargando...</td></tr>';
-            try{
-                const res=await apiFetch('/api/system/processes');
-                if(!res.ok)throw new Error('HTTP '+res.status);
-                const procs=await res.json();
-                body.innerHTML='';
-                procs.slice(0,50).forEach(p=>{
-                    const cpu=parseFloat(p.cpu);
-                    body.innerHTML+='<tr>'+
-                        '<td class="text-mono">'+p.pid+'</td>'+
-                        '<td>'+p.user+'</td>'+
-                        '<td class="text-mono '+(cpu>50?'process-high-cpu':'')+'">'+p.cpu+'%</td>'+
-                        '<td class="text-mono">'+p.mem+'%</td>'+
-                        '<td style="max-width:300px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">'+p.command+'</td>'+
-                        '<td><button class="action-btn danger" onclick="killProcess(\''+p.pid+'\')">✕</button></td>'+
-                    '</tr>';
-                });
-            }catch(e){body.innerHTML='<tr><td colspan="6" class="error">Error</td></tr>'}
-        }
-        async function killProcess(pid){
-            if(!confirm('¿Matar proceso '+pid+'?'))return;
-            try{
-                const res=await apiFetch('/api/system/processes/'+pid+'/kill',{method:'POST'});
-                const data=await res.json();
-                if(data.status==='ok'){toast('✅ Proceso '+pid+' eliminado','success');loadProcesses();}
-                else toast('❌ Error al matar '+pid,'error');
-            }catch(e){toast('❌ Error','error')}
-        }
-
-        async function loadPorts(){
-            const body=document.getElementById('puertosBody');
-            body.innerHTML='<tr><td colspan="4" class="loading">Cargando...</td></tr>';
-            try{
-                const res=await apiFetch('/api/system/ports');
-                if(!res.ok)throw new Error('HTTP '+res.status);
-                const ports=await res.json();
-                body.innerHTML='';
-                ports.forEach(p=>{
-                    body.innerHTML+='<tr>'+
-                        '<td class="text-mono">'+p.proto+'</td>'+
-                        '<td class="text-mono">'+p.local+'</td>'+
-                        '<td class="text-mono">'+p.peer+'</td>'+
-                        '<td style="font-size:0.8rem;">'+(p.process||'—')+'</td>'+
-                    '</tr>';
-                });
-            }catch(e){body.innerHTML='<tr><td colspan="4" class="error">Error</td></tr>'}
-        }
-
-        async function loadServices(){
-            const body=document.getElementById('serviciosBody');
-            body.innerHTML='<tr><td colspan="4" class="loading">Cargando...</td></tr>';
-            try{
-                const res=await apiFetch('/api/system/services');
-                if(!res.ok)throw new Error('HTTP '+res.status);
-                const svcs=await res.json();
-                body.innerHTML='';
-                svcs.forEach(s=>{
-                    const isActive=s.active==='active';
-                    body.innerHTML+='<tr>'+
-                        '<td style="font-size:0.8rem;">'+s.name+'</td>'+
-                        '<td><span class="badge '+(isActive?'badge-up':'badge-exited')+'">'+s.active+'</span></td>'+
-                        '<td>'+s.sub+'</td>'+
-                        '<td>'+(isActive?'':'<button class="action-btn restart" onclick="restartService(\''+s.name+'\')">🔄</button>')+'</td>'+
-                    '</tr>';
-                });
-            }catch(e){body.innerHTML='<tr><td colspan="4" class="error">Error</td></tr>'}
-        }
-        async function restartService(name){
-            try{
-                const res=await apiFetch('/api/system/services/'+name+'/restart',{method:'POST'});
-                const data=await res.json();
-                if(data.status==='ok'){toast('✅ '+name+' reiniciado','success');loadServices();}
-                else toast('❌ Error al reiniciar '+name,'error');
-            }catch(e){toast('❌ Error','error')}
-        }
-
-        async function load(){await loadSystem();await loadContainers();await loadStats();await loadPowerStatus();loadIp()}
-        if(authToken)startApp();else showLogin();
-    </script>
+    <script src="/app.js"></script>
 </body>
 </html>

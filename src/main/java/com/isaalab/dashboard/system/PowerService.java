@@ -164,7 +164,8 @@ public class PowerService {
         String script = "echo '=== apt upgrade ===' >> /tmp/dashboard_apt.log; "
                 + "echo 'Excluidos: " + hold + "' >> /tmp/dashboard_apt.log; "
                 + "apt-mark hold " + hold + " >> /tmp/dashboard_apt.log 2>&1; "
-                + "DEBIAN_FRONTEND=noninteractive apt-get upgrade -y --no-install-recommends "
+                + "DEBIAN_FRONTEND=noninteractive NEEDRESTART_MODE=a apt-get upgrade -y --no-install-recommends "
+                + "-o Dpkg::Options::=\\\"--force-confdef\\\" -o Dpkg::Options::=\\\"--force-confold\\\" "
                 + " >> /tmp/dashboard_apt.log 2>&1 || true; "
                 + "apt-mark unhold " + hold + " >> /tmp/dashboard_apt.log 2>&1; "
                 + "echo '=== fin apt upgrade ===' >> /tmp/dashboard_apt.log";

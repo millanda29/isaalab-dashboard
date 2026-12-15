@@ -8,5 +8,6 @@ public record ContainerInfo(
         String ports,
         String project,
         String state,
+        String health,
         String created
 ) {}

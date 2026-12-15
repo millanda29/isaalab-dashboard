@@ -5,8 +5,16 @@ public record SystemInfo(
         double memoryPercent,
         long memoryUsed,
         long memoryTotal,
+        long memoryAvailable,
+        double swapPercent,
+        long swapUsed,
+        long swapTotal,
         double diskPercent,
         long diskUsed,
         long diskTotal,
-        String uptime
+        long diskAvailable,
+        String uptime,
+        String loadAvg,
+        int cpuCores,
+        double temperature
 ) {}

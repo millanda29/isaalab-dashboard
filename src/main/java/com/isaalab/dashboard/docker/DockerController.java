@@ -102,6 +102,31 @@ public class DockerController {
         return execDockerCommand(Arrays.asList("container", "prune", "-f"));
     }
 
+    @PostMapping("/prune/images")
+    public ResponseEntity<?> pruneImages() {
+        return execDockerCommand(Arrays.asList("image", "prune", "-f"));
+    }
+
+    @PostMapping("/prune/builder")
+    public ResponseEntity<?> pruneBuilder() {
+        return execDockerCommand(Arrays.asList("builder", "prune", "-f"));
+    }
+
+    @GetMapping("/disk")
+    public ResponseEntity<?> diskUsage() {
+        try {
+            return ResponseEntity.ok(dockerService.getDiskUsage());
+        } catch (Exception e) {
+            return ResponseEntity.internalServerError()
+                    .body(Map.of("error", "Error al obtener uso de disco Docker: " + e.getMessage()));
+        }
+    }
+
+    @PostMapping("/images/remove/{id}")
+    public ResponseEntity<?> removeImage(@PathVariable String id) {
+        return execDockerCommand(Arrays.asList("rmi", id));
+    }
+
     @PostMapping("/batch")
     public ResponseEntity<?> batch(@RequestBody Map<String, Object> body) {
         try {

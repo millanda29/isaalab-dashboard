@@ -225,9 +225,9 @@ public class SystemController {
     }
 
     @GetMapping("/processes")
-    public ResponseEntity<?> processes() {
+    public ResponseEntity<?> processes(@RequestParam(defaultValue = "cpu") String sort) {
         try {
-            return ResponseEntity.ok(processService.getProcesses());
+            return ResponseEntity.ok(processService.getProcesses(sort));
         } catch (Exception e) {
             return ResponseEntity.internalServerError()
                     .body(Map.of("error", e.getMessage()));

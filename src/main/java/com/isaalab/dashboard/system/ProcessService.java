@@ -12,12 +12,15 @@ public class ProcessService {
 
     private static final String[] NSENTER = {"nsenter", "-t", "1", "-m", "-u", "-i", "-n", "-p", "--"};
 
-    public List<Map<String, String>> getProcesses() throws IOException, InterruptedException {
-        String out = execHost("sh", "-c", "ps aux --sort=-%cpu --no-headers");
+    public List<Map<String, String>> getProcesses(String sort) throws IOException, InterruptedException {
+        String sortKey = "mem".equalsIgnoreCase(sort) ? "-%mem" : "-%cpu";
+        String out = execHost("sh", "-c", "ps aux --sort=" + sortKey + " --no-headers | head -80");
         List<Map<String, String>> list = new ArrayList<>();
 
         for (String line : out.split("\n")) {
-            String[] parts = line.trim().split("\\s+", 11);
+            String trimmed = line.trim();
+            if (trimmed.isEmpty()) continue;
+            String[] parts = trimmed.split("\\s+", 11);
             if (parts.length >= 11) {
                 Map<String, String> p = new LinkedHashMap<>();
                 p.put("user", parts[0]);
@@ -38,6 +41,9 @@ public class ProcessService {
     }
 
     public Map<String, Object> killProcess(String pid) throws IOException, InterruptedException {
+        if (pid == null || !pid.matches("\\d+")) {
+            return Map.of("status", "error", "pid", String.valueOf(pid), "message", "PID inválido");
+        }
         String out = execHost("kill", pid);
         boolean ok = out.isEmpty();
         return Map.of("status", ok ? "ok" : "error", "pid", pid);
@@ -50,7 +56,6 @@ public class ProcessService {
 
         ProcessBuilder pb = new ProcessBuilder(fullCmd);
         Process process = pb.start();
-        process.waitFor();
 
         StringBuilder out = new StringBuilder();
         try (BufferedReader reader = new BufferedReader(
@@ -61,6 +66,7 @@ public class ProcessService {
                 out.append(line);
             }
         }
+        process.waitFor();
         return out.toString().trim();
     }
 }
