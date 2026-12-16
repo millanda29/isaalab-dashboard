@@ -8,13 +8,13 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="/styles.css">
+    <link rel="stylesheet" href="/styles.css?v=3.2">
 </head>
 <body>
     <div class="toast-container" id="toastContainer"></div>
     <div class="sidebar-backdrop" id="sidebarBackdrop" onclick="closeMobileSidebar()"></div>
 
-    <div class="layout">
+    <div class="layout" id="appLayout">
         <!-- LEFT SIDEBAR -->
         <aside class="sidebar" id="sidebar">
             <div class="sb-brand">
@@ -25,8 +25,8 @@
                         <div class="sb-brand-sub" id="sidebarHostname">isaalab1</div>
                     </div>
                 </div>
-                <button class="icon-btn ghost sb-text" onclick="toggleSidebarCollapse()" title="Contraer barra lateral">
-                    <i data-lucide="panel-left-close"></i>
+                <button class="icon-btn ghost sb-close-mobile" onclick="closeMobileSidebar()" title="Cerrar menú">
+                    <i data-lucide="x"></i>
                 </button>
             </div>
 
@@ -34,20 +34,20 @@
                 <div>
                     <div class="sb-group-label" data-i18n="grpMonitoring">Monitoreo</div>
                     <div class="sb-group-items">
-                        <button class="sb-item active" data-tab="resumen" onclick="switchTab('resumen')" title="Resumen">
+                        <button class="sb-item active" data-tab="resumen" data-tooltip="Resumen" onclick="switchTab('resumen')">
                             <i data-lucide="layout-dashboard"></i>
                             <span class="sb-text" data-i18n="tabOverview">Resumen</span>
                         </button>
-                        <button class="sb-item" data-tab="contenedores" onclick="switchTab('contenedores')" title="Contenedores Docker">
+                        <button class="sb-item" data-tab="contenedores" data-tooltip="Contenedores Docker" onclick="switchTab('contenedores')">
                             <i data-lucide="boxes"></i>
                             <span class="sb-text" data-i18n="tabContainers">Contenedores</span>
                             <span class="sb-badge" id="sbContainerCount">0/0</span>
                         </button>
-                        <button class="sb-item" data-tab="red" onclick="switchTab('red')" title="Red y Tailscale">
+                        <button class="sb-item" data-tab="red" data-tooltip="Red y Tailscale VPN" onclick="switchTab('red')">
                             <i data-lucide="network"></i>
                             <span class="sb-text" data-i18n="tabNetwork">Red y VPN</span>
                         </button>
-                        <button class="sb-item" data-tab="almacenamiento" onclick="switchTab('almacenamiento')" title="Almacenamiento">
+                        <button class="sb-item" data-tab="almacenamiento" data-tooltip="Almacenamiento" onclick="switchTab('almacenamiento')">
                             <i data-lucide="hard-drive"></i>
                             <span class="sb-text" data-i18n="tabStorage">Almacenamiento</span>
                         </button>
@@ -57,16 +57,16 @@
                 <div>
                     <div class="sb-group-label" data-i18n="grpOperations">Operaciones</div>
                     <div class="sb-group-items">
-                        <button class="sb-item" data-tab="backups" onclick="switchTab('backups')" title="Backups">
+                        <button class="sb-item" data-tab="backups" data-tooltip="Backups" onclick="switchTab('backups')">
                             <i data-lucide="database-backup"></i>
                             <span class="sb-text" data-i18n="tabBackups">Backups</span>
                             <span class="sb-badge" id="sbBackupCount">—</span>
                         </button>
-                        <button class="sb-item" data-tab="journal" onclick="switchTab('journal')" title="Logs del Host">
+                        <button class="sb-item" data-tab="journal" data-tooltip="Logs del Host" onclick="switchTab('journal')">
                             <i data-lucide="scroll-text"></i>
                             <span class="sb-text" data-i18n="tabJournal">Logs del Host</span>
                         </button>
-                        <button class="sb-item" data-tab="seguridad" onclick="switchTab('seguridad')" title="Seguridad y Firewall">
+                        <button class="sb-item" data-tab="seguridad" data-tooltip="Seguridad y Firewall" onclick="switchTab('seguridad')">
                             <i data-lucide="shield-check"></i>
                             <span class="sb-text" data-i18n="tabSecurity">Seguridad</span>
                         </button>
@@ -76,19 +76,19 @@
                 <div>
                     <div class="sb-group-label" data-i18n="grpSystem">Sistema</div>
                     <div class="sb-group-items">
-                        <button class="sb-item" data-tab="monitor" onclick="switchTab('monitor')" title="Control y Energía">
+                        <button class="sb-item" data-tab="monitor" data-tooltip="Control y Energía" onclick="switchTab('monitor')">
                             <i data-lucide="sliders-horizontal"></i>
                             <span class="sb-text" data-i18n="tabControl">Control y Energía</span>
                         </button>
-                        <button class="sb-item" data-tab="procesos" onclick="switchTab('procesos')" title="Procesos">
+                        <button class="sb-item" data-tab="procesos" data-tooltip="Procesos" onclick="switchTab('procesos')">
                             <i data-lucide="cpu"></i>
                             <span class="sb-text" data-i18n="tabProcesses">Procesos</span>
                         </button>
-                        <button class="sb-item" data-tab="servicios" onclick="switchTab('servicios')" title="Servicios systemd">
+                        <button class="sb-item" data-tab="servicios" data-tooltip="Servicios systemd" onclick="switchTab('servicios')">
                             <i data-lucide="cog"></i>
                             <span class="sb-text" data-i18n="tabServices">Servicios</span>
                         </button>
-                        <button class="sb-item" data-tab="wifi" onclick="switchTab('wifi')" title="Wi-Fi">
+                        <button class="sb-item" data-tab="wifi" data-tooltip="Wi-Fi" onclick="switchTab('wifi')">
                             <i data-lucide="wifi"></i>
                             <span class="sb-text">Wi-Fi</span>
                         </button>
@@ -105,9 +105,6 @@
                         <span>Tailscale</span><span id="sbTsIpVal">—</span>
                     </div>
                 </div>
-                <button class="sb-item" onclick="toggleSidebarCollapse()" id="sbExpandBtn" style="display:none;justify-content:center;" title="Expandir barra">
-                    <i data-lucide="panel-left-open"></i>
-                </button>
             </div>
         </aside>
 
@@ -116,8 +113,8 @@
             <!-- STICKY TOPBAR -->
             <header class="topbar">
                 <div class="topbar-left">
-                    <button class="icon-btn square mobile-menu-btn" onclick="openMobileSidebar()" title="Menú">
-                        <i data-lucide="menu"></i>
+                    <button class="icon-btn square" id="sidebarToggleBtn" onclick="toggleSidebar()" title="Mostrar / contraer menú lateral">
+                        <i data-lucide="panel-left"></i>
                     </button>
                     <div class="page-heading">
                         <h1 id="pageTitle">Resumen</h1>
@@ -961,6 +958,6 @@
 
     <script src="https://unpkg.com/lucide@0.468.0/dist/umd/lucide.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
-    <script src="/app.js"></script>
+    <script src="/app.js?v=3.2"></script>
 </body>
 </html>
